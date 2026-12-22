@@ -32,8 +32,9 @@ builder.Services
         options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
     })
     .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()))
-    .ConfigureApiBehaviorOptions(options => options.InvalidModelStateResponseFactory = _ =>
-        new BadRequestObjectResult(GenericResponse<object>.Fail("Маълумоти дархост нодуруст аст")));
+    .ConfigureApiBehaviorOptions(options => options.InvalidModelStateResponseFactory = context =>
+        new BadRequestObjectResult(GenericResponse<object>.Fail(
+            "Маълумоти дархост нодуруст аст", 400, context.GetModelErrors())));
 
 builder.Services.AddRouting(options => options.LowercaseUrls = true);
 builder.Services.AddJwt(configuration);

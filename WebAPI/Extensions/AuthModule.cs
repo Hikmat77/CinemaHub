@@ -57,6 +57,9 @@ public static class AuthModule
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IUserService, UserService>();
 
+        services.AddScoped<IEmployeeRepository, EmployeeRepository>();
+        services.AddScoped<IEmployeeService, EmployeeService>();
+
         services.AddScoped<ICityRepository, CityRepository>();
         services.AddScoped<ICityService, CityService>();
 

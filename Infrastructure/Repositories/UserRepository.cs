@@ -1,5 +1,6 @@
 using Application.DTOs.User;
 using Application.Interfaces;
+using Domain.Constants;
 using Domain.Entities;
 using Infrastructure.Auth;
 using Infrastructure.Data;
@@ -13,10 +14,11 @@ public class UserRepository(AppDbContext context, RefreshTokenService refreshTok
     private readonly AppDbContext _context = context;
     private readonly RefreshTokenService _refreshTokens = refreshTokens;
 
-    public Task<int> CountAsync(UserFilter filter) => Filter(filter).CountAsync();
+    public Task<int> CountAsync(UserFilter filter, bool onlyBranch, int? cinemaId) =>
+        Filter(filter, onlyBranch, cinemaId).CountAsync();
 
-    public Task<List<GetUserDto>> GetPagedAsync(UserFilter filter) =>
-        ToDto(Filter(filter)
+    public Task<List<GetUserDto>> GetPagedAsync(UserFilter filter, bool onlyBranch, int? cinemaId) =>
+        ToDto(Filter(filter, onlyBranch, cinemaId)
                 .OrderBy(x => x.Id)
                 .Skip((filter.PageNumber - 1) * filter.PageSize)
                 .Take(filter.PageSize))
@@ -33,6 +35,13 @@ public class UserRepository(AppDbContext context, RefreshTokenService refreshTok
             .ExecuteUpdateAsync(s => s
                 .SetProperty(x => x.IsActive, isActive)
                 .SetProperty(x => x.ConcurrencyStamp, stamp));
+
+        var employee = await _context.Employees.FirstOrDefaultAsync(x => x.UserId == id);
+        if (employee is not null)
+        {
+            employee.IsActive = isActive;
+            await _context.SaveChangesAsync();
+        }
 
         if (!isActive) await _refreshTokens.RevokeAllAsync(id);
     }
@@ -60,9 +69,16 @@ public class UserRepository(AppDbContext context, RefreshTokenService refreshTok
                 .SetProperty(x => x.ConcurrencyStamp, stamp));
     }
 
-    private IQueryable<AppUser> Filter(UserFilter filter)
+    private IQueryable<AppUser> Filter(UserFilter filter, bool onlyBranch, int? cinemaId)
     {
         var query = _context.Users.AsNoTracking();
+
+        if (onlyBranch)
+            query = query.Where(x =>
+                _context.Employees.Any(e => e.UserId == x.Id && e.CinemaId == cinemaId) ||
+                (!_context.Employees.Any(e => e.UserId == x.Id) &&
+                 _context.UserRoles.Any(ur => ur.UserId == x.Id &&
+                     _context.Roles.Any(r => r.Id == ur.RoleId && r.Name == Roles.Customer))));
 
         if (!string.IsNullOrWhiteSpace(filter.Search))
         {
@@ -91,5 +107,9 @@ public class UserRepository(AppDbContext context, RefreshTokenService refreshTok
             _context.Roles
                 .Where(r => _context.UserRoles.Any(ur => ur.UserId == x.Id && ur.RoleId == r.Id))
                 .Select(r => r.Name!)
-                .ToList()));
+                .ToList(),
+            _context.Employees
+                .Where(e => e.UserId == x.Id)
+                .Select(e => (int?)e.CinemaId)
+                .FirstOrDefault()));
 }

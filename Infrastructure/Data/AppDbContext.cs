@@ -1,6 +1,7 @@
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Application.Contracts;
 using Domain.Common;
 using Domain.Entities;
 using Microsoft.AspNetCore.Identity;
@@ -10,9 +11,11 @@ using Microsoft.EntityFrameworkCore.ChangeTracking;
 
 namespace Infrastructure.Data;
 
-public class AppDbContext(DbContextOptions<AppDbContext> options)
+public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser currentUser)
     : IdentityDbContext<AppUser, IdentityRole<int>, int>(options)
 {
+    private readonly ICurrentUser _currentUser = currentUser;
+
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<Employee> Employees => Set<Employee>();
     public DbSet<Shift> Shifts => Set<Shift>();
@@ -119,7 +122,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
             .Select(x => (x.Entity, CreateLog(x)))
             .ToList();
 
-    private static AuditLog CreateLog(EntityEntry entry)
+    private AuditLog CreateLog(EntityEntry entry)
     {
         var properties = entry.Properties
             .Where(x => !x.Metadata.IsPrimaryKey())
@@ -128,6 +131,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
 
         return new AuditLog
         {
+            UserId = _currentUser.UserId,
             Action = entry.State switch
             {
                 EntityState.Added => "Create",

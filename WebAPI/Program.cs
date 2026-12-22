@@ -1,15 +1,69 @@
+using System.Text.Json.Serialization;
+using Application.Common;
+using Application.Validators.City;
+using FluentValidation;
 using Infrastructure.Data;
+using Infrastructure.Data.Seed;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Quartz;
+using WebAPI.Extensions;
+using WebAPI.Filters;
+using WebAPI.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
+var configuration = builder.Configuration;
 
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
+    options.UseNpgsql(configuration.GetConnectionString("Default")));
 
-builder.Services.AddControllers();
+builder.Services
+    .AddAuthModule(configuration)
+    .AddCatalogModule()
+    .AddShowtimeModule()
+    .AddBookingModule()
+    .AddPaymentModule();
+
+builder.Services.AddValidatorsFromAssemblyContaining<SaveCityValidator>();
+builder.Services
+    .AddControllers(options =>
+    {
+        options.Filters.Add<ValidationFilter>();
+        options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
+    })
+    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()))
+    .ConfigureApiBehaviorOptions(options => options.InvalidModelStateResponseFactory = _ =>
+        new BadRequestObjectResult(GenericResponse<object>.Fail("Маълумоти дархост нодуруст аст")));
+
+builder.Services.AddRouting(options => options.LowercaseUrls = true);
+builder.Services.AddJwt(configuration);
+builder.Services.AddSwaggerWithAuth();
+builder.Services.AddCors(options => options.AddPolicy("Frontend", policy => policy
+    .WithOrigins(configuration.GetSection("Cors:Origins").Get<string[]>() ?? [])
+    .AllowAnyHeader()
+    .AllowAnyMethod()));
+
+builder.Services.AddQuartz(q =>
+{
+    AuthModule.Register(q);
+    CatalogModule.Register(q);
+    ShowtimeModule.Register(q);
+    BookingModule.Register(q);
+    PaymentModule.Register(q);
+});
+builder.Services.AddQuartzHostedService(options => options.WaitForJobsToComplete = true);
 
 var app = builder.Build();
 
+using (var scope = app.Services.CreateScope())
+    await scope.ServiceProvider.GetRequiredService<DbSeeder>().SeedAsync();
+
+app.UseMiddleware<ExceptionMiddleware>();
+app.UseSwagger();
+app.UseSwaggerUI();
+app.UseCors("Frontend");
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapControllers();
 
 app.Run();

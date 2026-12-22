@@ -53,6 +53,8 @@ public class EmployeeService(
                 return GenericResponse<GetEmployeeDto>.Fail("Admin-ро фақат SuperAdmin месозад", 403);
             if (!await _repository.CinemaExistsAsync(dto.CinemaId))
                 return GenericResponse<GetEmployeeDto>.Fail("Кинотеатр ёфт нашуд", 404);
+            if (!await _repository.CinemaIsActiveAsync(dto.CinemaId))
+                return GenericResponse<GetEmployeeDto>.Fail("Кинотеатр ғайрифаъол аст", 409);
 
             var email = dto.Email.Trim();
             if (await _repository.EmailExistsAsync(email))
@@ -89,6 +91,8 @@ public class EmployeeService(
                     return GenericResponse<GetEmployeeDto>.Fail("Филиали кормандро фақат SuperAdmin иваз мекунад", 403);
                 if (!await _repository.CinemaExistsAsync(dto.CinemaId))
                     return GenericResponse<GetEmployeeDto>.Fail("Кинотеатр ёфт нашуд", 404);
+                if (!await _repository.CinemaIsActiveAsync(dto.CinemaId))
+                    return GenericResponse<GetEmployeeDto>.Fail("Кинотеатр ғайрифаъол аст", 409);
             }
 
             await _repository.UpdateAsync(id, dto);

@@ -29,6 +29,9 @@ public class EmployeeRepository(AppDbContext context, UserManager<AppUser> userM
 
     public Task<bool> CinemaExistsAsync(int cinemaId) => _context.Cinemas.AnyAsync(x => x.Id == cinemaId);
 
+    public Task<bool> CinemaIsActiveAsync(int cinemaId) =>
+        _context.Cinemas.AnyAsync(x => x.Id == cinemaId && x.IsActive);
+
     public async Task<bool> CreateUserAsync(AppUser user, string password, string role)
     {
         var result = await _userManager.CreateAsync(user, password);
@@ -51,6 +54,14 @@ public class EmployeeRepository(AppDbContext context, UserManager<AppUser> userM
         employee.Position = dto.Position.Trim();
         employee.HiredAt = dto.HiredAt;
         await _context.SaveChangesAsync();
+
+        var fullName = dto.FullName.Trim();
+        var stamp = Guid.NewGuid().ToString();
+        await _context.Users
+            .Where(x => x.Id == employee.UserId)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(x => x.FullName, fullName)
+                .SetProperty(x => x.ConcurrencyStamp, stamp));
     }
 
     private IQueryable<Employee> Filter(EmployeeFilter filter)

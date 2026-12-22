@@ -10,6 +10,7 @@ public interface IEmployeeRepository
     Task<GetEmployeeDto?> GetByIdAsync(int id);
     Task<bool> EmailExistsAsync(string email);
     Task<bool> CinemaExistsAsync(int cinemaId);
+    Task<bool> CinemaIsActiveAsync(int cinemaId);
     Task<bool> CreateUserAsync(AppUser user, string password, string role);
     Task AddAsync(Employee employee);
     Task UpdateAsync(int id, UpdateEmployeeDto dto);

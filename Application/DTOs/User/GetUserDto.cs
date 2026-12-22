@@ -8,4 +8,5 @@ public record GetUserDto(
     bool IsActive,
     DateTime? BookingBlockedUntil,
     DateTime CreatedAt,
-    List<string> Roles);
+    List<string> Roles,
+    int? CinemaId);

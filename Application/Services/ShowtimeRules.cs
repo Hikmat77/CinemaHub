@@ -1,3 +1,6 @@
+using Application.Common;
+using Domain.Entities;
+
 namespace Application.Services;
 
 public static class ShowtimeRules
@@ -6,6 +9,17 @@ public static class ShowtimeRules
 
     public static DateTime GetEndsAt(DateTime startsAt, int movieMinutes) =>
         startsAt.AddMinutes(movieMinutes + CleaningMinutes);
+
+    public static string? CheckTime(DateTime startsAt, int movieMinutes, Cinema cinema)
+    {
+        if (startsAt <= DateTime.UtcNow) return "Вақти сеанс бояд дар оянда бошад";
+        if (startsAt > DateTime.UtcNow.AddYears(1)) return "Сеансро то 1 сол пеш гузоштан мумкин";
+
+        var endsAt = GetEndsAt(startsAt, movieMinutes);
+        return FitsWorkingHours(AppTime.ToLocal(startsAt), AppTime.ToLocal(endsAt), cinema.OpensAt, cinema.ClosesAt)
+            ? null
+            : $"Сеанс ба соатҳои корӣ ({cinema.OpensAt:HH\\:mm}–{cinema.ClosesAt:HH\\:mm}) намеғунҷад";
+    }
 
     public static bool FitsWorkingHours(DateTime startsAt, DateTime endsAt, TimeOnly opensAt, TimeOnly closesAt)
     {

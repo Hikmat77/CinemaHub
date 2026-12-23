@@ -18,6 +18,10 @@ public static class ShowtimeModule
         services.AddScoped<IPriceRuleRepository, PriceRuleRepository>();
         services.AddScoped<IPriceRuleService, PriceRuleService>();
         services.AddScoped<IPriceService, PriceService>();
+
+        services.AddScoped<IScreeningRepository, ScreeningRepository>();
+        services.AddScoped<IScreeningService, ScreeningService>();
+
         services.AddScoped<IPromoCodeService, StubPromoCodeService>();
         services.AddScoped<ILoyaltyService, StubLoyaltyService>();
         services.AddScoped<IWaitlistService, StubWaitlistService>();
@@ -27,6 +31,7 @@ public static class ShowtimeModule
 
     public static void Register(IQuartzBuilder q)
     {
+        q.ScheduleJob<ScreeningDeadlineJob>(x => x.WithSimpleSchedule(TimeSpan.FromMinutes(5)));
         q.ScheduleJob<SmartDiscountJob>(x => x.WithSimpleSchedule(TimeSpan.FromMinutes(15)));
     }
 }

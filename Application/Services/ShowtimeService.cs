@@ -112,13 +112,10 @@ public class ShowtimeService(
         if (movie.Status == MovieStatus.Finished) return Fail("Намоиши ин филм тамом шудааст", 409);
 
         var startsAt = dto.StartsAt.ToUniversalTime();
-        if (startsAt <= DateTime.UtcNow) return Fail("Вақти сеанс бояд дар оянда бошад");
-        if (startsAt > DateTime.UtcNow.AddYears(1)) return Fail("Сеансро то 1 сол пеш гузоштан мумкин");
+        var timeError = ShowtimeRules.CheckTime(startsAt, movie.DurationMinutes, hall.Cinema);
+        if (timeError is not null) return Fail(timeError);
 
         var endsAt = ShowtimeRules.GetEndsAt(startsAt, movie.DurationMinutes);
-        if (!ShowtimeRules.FitsWorkingHours(
-                AppTime.ToLocal(startsAt), AppTime.ToLocal(endsAt), hall.Cinema.OpensAt, hall.Cinema.ClosesAt))
-            return Fail($"Сеанс ба соатҳои корӣ ({hall.Cinema.OpensAt:HH\\:mm}–{hall.Cinema.ClosesAt:HH\\:mm}) намеғунҷад");
         if (await _repository.HallIsBusyAsync(hall.Id, startsAt, endsAt, showtime.Id))
             return Fail("Дар ин вақт зал банд аст", 409);
 

@@ -64,7 +64,6 @@ public class BookingService(
         var seats = (await _repository.GetSeatsAsync(seatIds)).OrderBy(x => x.Row).ThenBy(x => x.Number).ToList();
         var prices = await _priceService.GetPricesAsync(showtimeId, seatIds);
 
-        // Паҳлуи ҳам: як қатор ва рақамҳо пайдарпай
         var together = seats.All(x => x.Row == seats[0].Row) && seats[^1].Number - seats[0].Number == count - 1;
         var items = seats.Select(x => new BookingSeatDto(
             x.Id, x.Row, x.Number, x.Type, prices.GetValueOrDefault(x.Id))).ToList();
@@ -126,7 +125,6 @@ public class BookingService(
 
     public async Task<PagedResponse<GetBookingDto>> GetAllAsync(BookingFilter filter)
     {
-        // Корманд фақат бронҳои филиали худро мебинад
         var isSuperAdmin = _currentUser.IsInRole(Roles.SuperAdmin);
         if (!isSuperAdmin && _currentUser.CinemaId is null)
             return PagedResponse<GetBookingDto>.Fail("Шумо ба ягон филиал вобаста нестед", 403);
@@ -153,7 +151,6 @@ public class BookingService(
     public Task<GenericResponse<bool>> ExpireAsync(int id) =>
         _unitOfWork.ExecuteAsync(async () =>
         {
-            // Агар мизоҷ айнан ҳозир пардохта бошад, статус дигар Pending нест ва мо даст намезанем
             if (!await _repository.TryExpireAsync(id)) return GenericResponse<bool>.Fail("Брон аллакай баста аст", 409);
 
             var booking = (await _repository.GetByIdAsync(id))!;
@@ -162,7 +159,6 @@ public class BookingService(
             return GenericResponse<bool>.Ok(true, "Вақти брон гузашт");
         });
 
-    // Қисми умумии брони мизоҷ ва касса: сеанс → ҷойҳо → нарх → навиштан
     private async Task<GenericResponse<bool>> AddAsync(Booking booking, List<int> seatIds, Func<int, bool>? canUseCinema)
     {
         await _repository.LockShowtimeAsync(booking.ShowtimeId);
@@ -182,7 +178,6 @@ public class BookingService(
         if (seatIds.Any(x => !prices.ContainsKey(x))) return GenericResponse<bool>.Fail("Нархи ҷой ёфт нашуд", 409);
 
         booking.ExpiresAt = DateTime.UtcNow.AddMinutes(HoldMinutes);
-        // Тартиби якхелаи ҷойҳо: ду брони якбора якдигарро дар база қулф (deadlock) намекунанд
         booking.Seats = seatIds.Order()
             .Select(x => new BookingSeat { ShowtimeId = booking.ShowtimeId, SeatId = x, Price = prices[x] }).ToList();
         booking.TotalPrice = booking.Seats.Sum(x => x.Price);
@@ -247,7 +242,6 @@ public class BookingService(
         return null;
     }
 
-    // Соҳиби брон ё кассир/роҳбари ҳамон филиал
     private bool CanAccess(Booking booking) =>
         (booking.UserId is not null && booking.UserId == _currentUser.UserId) ||
         (Roles.Desk.Split(',').Any(_currentUser.IsInRole) &&

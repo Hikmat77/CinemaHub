@@ -10,7 +10,6 @@ public class RoomRepository(AppDbContext context) : IRoomRepository
 {
     private readonly AppDbContext _context = context;
 
-    // Амалҳои якбора дар як хона навбат мепоянд (масалан, нафари 10-ум ва 11-ум)
     public Task LockAsync(string code) =>
         _context.Database.ExecuteSqlAsync($"SELECT 1 FROM \"Rooms\" WHERE \"Code\" = {code} FOR UPDATE");
 
@@ -49,6 +48,6 @@ public class RoomRepository(AppDbContext context) : IRoomRepository
     public void AddVote(RoomVote vote) => _context.RoomVotes.Add(vote);
     public void RemoveVote(RoomVote vote) => _context.RoomVotes.Remove(vote);
     public void RemoveMember(RoomMember member) => _context.RoomMembers.Remove(member);
-    public void RemoveOption(RoomOption option) => _context.RoomOptions.Remove(option); // овозҳо бо Cascade мераванд
+    public void RemoveOption(RoomOption option) => _context.RoomOptions.Remove(option);
     public Task SaveAsync() => _context.SaveChangesAsync();
 }

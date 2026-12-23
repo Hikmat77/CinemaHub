@@ -27,11 +27,9 @@ public class BookingRepository(AppDbContext context) : IBookingRepository
             .Select(x => new { x.SeatId, x.Booking.Status })
             .ToDictionaryAsync(x => x.SeatId, x => x.Status);
 
-    // То охири transaction сеансро касе бекор карда наметавонад, вале бронҳои дигар якбора мераванд
     public Task LockShowtimeAsync(int showtimeId) =>
         _context.Database.ExecuteSqlAsync($"SELECT 1 FROM \"Showtimes\" WHERE \"Id\" = {showtimeId} FOR SHARE");
 
-    // Ду дархости якбораи ҳамон корбар навбат мепоянд, вагарна ҳарду «Pending нест» мебинанд
     public Task LockUserShowtimeAsync(int userId, int showtimeId) =>
         _context.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock({showtimeId}, {userId})");
 
@@ -42,14 +40,13 @@ public class BookingRepository(AppDbContext context) : IBookingRepository
     public Task<Room?> GetRoomAsync(int roomId) =>
         _context.Rooms.AsNoTracking().Include(x => x.Members).FirstOrDefaultAsync(x => x.Id == roomId);
 
-    // ⭐ Ҷойи бандро индекси уникалии (ShowtimeId, SeatId) муайян мекунад
     public async Task<bool> AddAsync(Booking booking)
     {
         _context.Bookings.Add(booking);
         try { await _context.SaveChangesAsync(); return true; }
         catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: "23505" })
         {
-            return false; // Service → Fail("Ҷой аллакай банд аст", 409)
+            return false;
         }
     }
 
@@ -91,7 +88,6 @@ public class BookingRepository(AppDbContext context) : IBookingRepository
         _context.Bookings.Where(x => x.Status == BookingStatus.Pending && x.ExpiresAt <= DateTime.UtcNow)
             .OrderBy(x => x.Id).Select(x => x.Id).ToListAsync();
 
-    // Id-и сеансро бармегардонад; null → ҷой аллакай озод буд
     public async Task<int?> ReleaseSeatAsync(int bookingSeatId)
     {
         var changed = await _context.BookingSeats.Where(x => x.Id == bookingSeatId && x.IsActive)
@@ -115,7 +111,6 @@ public class BookingRepository(AppDbContext context) : IBookingRepository
         return ids;
     }
 
-    // Ивази атомии статус: фақат як нафар (пардохт, бекоркунӣ ё worker) ғолиб мешавад
     private async Task<bool> CloseAsync(IQueryable<Booking> query, int id, BookingStatus status)
     {
         var changed = await query.ExecuteUpdateAsync(s => s.SetProperty(x => x.Status, status));

@@ -2,7 +2,6 @@ using FluentValidation;
 
 namespace Application.Validators.Hall;
 
-// Қоидаҳои якхелаи Create ва Update
 public static class HallRules
 {
     public const int MaxRows = 30;

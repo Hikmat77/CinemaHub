@@ -14,7 +14,6 @@ public interface IBookingService
     Task<PagedResponse<GetBookingDto>> GetAllAsync(BookingFilter filter);
     Task<GenericResponse<bool>> CancelAsync(int id);
 
-    // Барои ExpireBookingsWorker
     Task<List<int>> GetExpiredIdsAsync();
     Task<GenericResponse<bool>> ExpireAsync(int id);
 }

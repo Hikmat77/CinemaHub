@@ -6,7 +6,6 @@ using Domain.Enums;
 
 namespace Application.Services;
 
-// Шартнома барои модулҳои дигар (пардохт, билет, сеанс)
 public class BookingFlow(
     IBookingRepository repository,
     IUnitOfWork unitOfWork,
@@ -71,7 +70,6 @@ public class BookingFlow(
         var showtimeId = await _repository.ReleaseSeatAsync(bookingSeatId);
         if (showtimeId is null) return;
 
-        // Ҳангоми бекор кардани сеанс рӯйхати интизориро хабар додан лозим нест
         var showtime = await _repository.GetShowtimeAsync(showtimeId.Value);
         if (showtime is { Status: ShowtimeStatus.Scheduled } && showtime.StartsAt > DateTime.UtcNow)
             await _waitlistService.NotifyNextAsync(showtimeId.Value);

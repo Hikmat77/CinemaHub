@@ -5,7 +5,6 @@ using Microsoft.Extensions.Logging;
 
 namespace Infrastructure.Jobs;
 
-// Ҳар 30 сония бронҳои вақташ гузаштаро мебандад
 public class ExpireBookingsWorker(IServiceScopeFactory scopeFactory, ILogger<ExpireBookingsWorker> logger)
     : BackgroundService
 {
@@ -45,7 +44,6 @@ public class ExpireBookingsWorker(IServiceScopeFactory scopeFactory, ILogger<Exp
         }
     }
 
-    // Ҳар брон scope ва transaction-и худро дорад: хатои яке ба дигарон халал намерасонад
     private async Task ExpireOneAsync(int id)
     {
         try

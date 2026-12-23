@@ -7,7 +7,6 @@ using Domain.Enums;
 
 namespace Application.Services;
 
-// «Ҳамроҳ»
 public class RoomService(
     IRoomRepository repository,
     ICurrentUser currentUser,
@@ -125,7 +124,6 @@ public class RoomService(
             if (room.Status != RoomStatus.Voting) return ("Овоздиҳӣ тамом шудааст", 409);
             if (room.Options.All(x => x.Id != dto.OptionId)) return ("Вариант ёфт нашуд", 404);
 
-            // Як нафар = як овоз: овози дуюм аввалиро иваз мекунад
             var vote = (await _repository.GetVotesAsync(room.Id)).FirstOrDefault(x => x.UserId == userId);
             if (vote is null)
                 _repository.AddVote(new RoomVote { RoomId = room.Id, UserId = userId, RoomOptionId = dto.OptionId });
@@ -140,7 +138,6 @@ public class RoomService(
             if (room.Status != RoomStatus.Voting) return ("Овоздиҳӣ аллакай тамом шудааст", 409);
 
             var votes = await _repository.GetVotesAsync(room.Id);
-            // Баробар бошад — варианти аввал
             var winner = room.Options.Where(x => IsOpen(x.Showtime))
                 .OrderByDescending(x => votes.Count(v => v.RoomOptionId == x.Id)).ThenBy(x => x.Id).FirstOrDefault();
             if (winner is null) return ("Сеанси мувофиқ нест, вариант илова кунед", 409);
@@ -164,7 +161,6 @@ public class RoomService(
             return NoError;
         });
 
-    // Қолаби умумӣ: қулф → санҷиш ва тағйирот → захира → ҳолати нави хона
     private Task<GenericResponse<GetRoomDetailsDto>> ChangeAsync(
         string code, string message, Func<Room, int, Task<(string Message, int Code)?>> change) =>
         _unitOfWork.ExecuteAsync(async () =>

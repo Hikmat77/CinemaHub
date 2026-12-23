@@ -30,7 +30,6 @@ public class HallRepository(AppDbContext context) : IHallRepository
         _context.Halls.AnyAsync(x =>
             x.CinemaId == cinemaId && x.Id != exceptId && x.Name.ToLower() == name.ToLower());
 
-    // «Сеанси мардумӣ» ҳам ба зал ва шумораи ҷойҳояш вобаста аст
     public async Task<bool> IsUsedAsync(int id) =>
         await _context.Showtimes.AnyAsync(x => x.HallId == id) ||
         await _context.ScreeningRequests.AnyAsync(x => x.HallId == id);

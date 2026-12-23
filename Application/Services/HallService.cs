@@ -74,7 +74,6 @@ public class HallService(IHallRepository repository, ICurrentUser currentUser, I
                 if (await _repository.IsUsedAsync(id))
                     return GenericResponse<GetHallDto>.Fail("Зал сеанс дорад, ҳаҷмаш иваз намешавад", 409);
 
-                // Аввал ҷойҳои кӯҳна нест мешаванд, баъд навҳо: (HallId, Row, Number) уникалӣ аст
                 await _repository.RemoveSeatsAsync(hall);
                 hall.RowsCount = dto.RowsCount;
                 hall.SeatsPerRow = dto.SeatsPerRow;
@@ -85,7 +84,7 @@ public class HallService(IHallRepository repository, ICurrentUser currentUser, I
 
             hall.Name = name;
             hall.Type = dto.Type;
-            hall.IsActive = dto.IsActive;
+            hall.IsActive = dto.IsActive ?? hall.IsActive;
             await _repository.SaveAsync();
             return GenericResponse<GetHallDto>.Ok(ToDto(hall), "Зал иваз шуд");
         });

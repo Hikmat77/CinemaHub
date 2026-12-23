@@ -6,7 +6,6 @@ public record GetRoomDetailsDto(
     int Id, string Code, string Name, int OwnerId, RoomStatus Status, int? SelectedShowtimeId, int? MyVoteOptionId,
     List<RoomMemberDto> Members, List<RoomOptionDto> Options);
 
-// HasSeats → ҷой гирифт, HasPaid → пардохт кард
 public record RoomMemberDto(
     int UserId, string FullName, bool IsOwner, bool HasVoted, bool HasSeats, bool HasPaid, List<string> Seats);
 

@@ -18,11 +18,10 @@ public class PaymentRepository(AppDbContext context) : IPaymentRepository
         try { await _context.SaveChangesAsync(); return true; }
         catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: "23505" })
         {
-            return false; // Service → Fail("Ин аллакай пардохт шудааст", 409)
+            return false;
         }
     }
 
-    // Атомӣ: ду баргардонидани якбора ҳеҷ гоҳ аз Amount зиёд намешавад
     public async Task<bool> TryRefundAsync(int paymentId, decimal amount) =>
         await _context.Payments
             .Where(x => x.Id == paymentId && x.RefundedAmount + amount <= x.Amount)
@@ -40,7 +39,6 @@ public class PaymentRepository(AppDbContext context) : IPaymentRepository
         return refund.Id;
     }
 
-    // Пардохтро то охири transaction қулф мекунад ва маблағи боқимондаро медиҳад
     public async Task<decimal> LockRemainingAsync(int paymentId)
     {
         await _context.Database.ExecuteSqlAsync(

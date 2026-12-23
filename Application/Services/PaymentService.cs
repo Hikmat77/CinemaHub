@@ -28,7 +28,6 @@ public class PaymentService(
     private readonly ICurrentUser _currentUser = currentUser;
     private readonly IUnitOfWork _unitOfWork = unitOfWork;
 
-    // Ҳама дар як transaction: агар корт рад шавад, брон боз Pending мемонад
     public Task<GenericResponse<BookingPaymentDto>> PayBookingAsync(int bookingId, PayDto dto) =>
         _unitOfWork.ExecuteAsync(async () =>
         {
@@ -46,6 +45,8 @@ public class PaymentService(
 
             await _ticketFlow.CreateForBookingAsync(bookingId, charge.Data);
             var tickets = await _ticketRepository.GetByPaymentAsync(charge.Data);
+            if (tickets.Count == 0) return Fail("Билет сохта нашуд", 500);
+
             await NotifyAsync(booking, tickets);
 
             return GenericResponse<BookingPaymentDto>.Ok(
@@ -96,15 +97,22 @@ public class PaymentService(
             if (await _repository.HasActivePledgeAsync(id))
                 return GenericResponse<GetPaymentDto>.Fail("Ин пул дар «Сеанси мардумӣ» аст, он ҷо бармегардад", 409);
 
-            // Пули пурра баргашт → билет ҳам бекор ва ҷой озод мешавад.
-            // Қисми пул баргашт → билет мемонад (ҷуброн).
             var isFull = dto.Amount is null || dto.Amount == payment.Amount - payment.RefundedAmount;
             if (isFull)
-                foreach (var bookingSeatId in await _ticketRepository.CancelForPaymentAsync(id))
+            {
+                var bookingSeatIds = await _ticketRepository.CancelForPaymentAsync(id);
+                if (await _ticketRepository.HasUsedAsync(id))
+                    return GenericResponse<GetPaymentDto>.Fail(
+                        "Билети ин пардохт истифода шудааст, пули пурра барнамегардад", 409);
+
+                foreach (var bookingSeatId in bookingSeatIds)
                     await _bookingFlow.ReleaseSeatAsync(bookingSeatId);
+            }
 
             var remaining = await _repository.LockRemainingAsync(id);
             if (remaining <= 0) return GenericResponse<GetPaymentDto>.Fail("Пул аллакай баргаштааст", 409);
+            if (dto.Amount is not null && isFull != (dto.Amount == remaining))
+                return GenericResponse<GetPaymentDto>.Fail("Маблағ иваз шуд, аз нав кӯшиш кунед", 409);
 
             var amount = isFull ? remaining : dto.Amount!.Value;
             var refund = await _paymentFlow.RefundAsync(id, amount, dto.Reason.Trim());
@@ -117,7 +125,6 @@ public class PaymentService(
             return GenericResponse<GetPaymentDto>.Ok((await _repository.GetByIdAsync(id))!, "Пул баргашт");
         });
 
-    // Соҳиби брон ё кассири ҳамон филиал
     private bool CanPay(BookingToPayDto booking) =>
         (booking.UserId is not null && booking.UserId == _currentUser.UserId) ||
         (Roles.Desk.Split(',').Any(_currentUser.IsInRole) && _currentUser.CanManageCinema(booking.CinemaId));

@@ -17,7 +17,6 @@ public class TicketRepository(AppDbContext context) : ITicketRepository
                 x.Id, x.Code, x.BookingSeat.Seat.Row, x.BookingSeat.Seat.Number, x.PricePaid))
             .ToListAsync();
 
-    // Билетҳои истифоданашудаи ин пардохтро бекор мекунад. Тартиби қулф: билет → эълон → пардохт
     public async Task<List<int>> CancelForPaymentAsync(int paymentId)
     {
         await _context.Database.ExecuteSqlAsync(
@@ -34,4 +33,7 @@ public class TicketRepository(AppDbContext context) : ITicketRepository
             .ExecuteUpdateAsync(s => s.SetProperty(x => x.Status, TicketStatus.Cancelled));
         return tickets.Select(x => x.BookingSeatId).ToList();
     }
+
+    public Task<bool> HasUsedAsync(int paymentId) =>
+        _context.Tickets.AnyAsync(x => x.PaymentId == paymentId && x.Status == TicketStatus.Used);
 }

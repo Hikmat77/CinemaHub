@@ -2,7 +2,6 @@ using Application.Common;
 
 namespace Application.Services;
 
-// Рӯзҳои Душанбе → фосилаи UTC: [FromUtc, ToUtc)
 public static class LocalPeriod
 {
     public static DateOnly Today => DateOnly.FromDateTime(AppTime.ToLocal(DateTime.UtcNow));

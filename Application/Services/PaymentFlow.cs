@@ -7,7 +7,6 @@ using Domain.Enums;
 
 namespace Application.Services;
 
-// Шартнома барои модулҳои дигар: пул гирифтан ва баргардонидан
 public class PaymentFlow(
     IPaymentRepository repository,
     ICurrentUser currentUser,
@@ -41,7 +40,6 @@ public class PaymentFlow(
                 PaidAt = DateTime.UtcNow
             };
 
-            // Индекси уникалии (Purpose, ReferenceId): барои як чиз ду бор пул гирифта намешавад
             return await _repository.AddAsync(payment)
                 ? GenericResponse<int>.Ok(payment.Id, "Пардохт қабул шуд", 201)
                 : GenericResponse<int>.Fail("Ин аллакай пардохт шудааст", 409);
@@ -51,6 +49,8 @@ public class PaymentFlow(
         _unitOfWork.ExecuteAsync(async () =>
         {
             if (amount <= 0) return GenericResponse<int>.Fail("Маблағ бояд аз 0 зиёд бошад");
+            if (await _repository.GetByIdAsync(paymentId) is null)
+                return GenericResponse<int>.Fail("Пардохт ёфт нашуд", 404);
             if (!await _repository.TryRefundAsync(paymentId, amount))
                 return GenericResponse<int>.Fail("Аз маблағи пардохт зиёд баргардонидан намешавад", 409);
 
@@ -59,7 +59,6 @@ public class PaymentFlow(
             return GenericResponse<int>.Ok(refundId, "Пул баргашт");
         });
 
-    // Дар бар пули нақдро BarEmployee ҳам мегирад
     private bool CanTakeCash(ChargeRequest request) =>
         _currentUser.CanManageCinema(request.CinemaId) &&
         (Roles.Desk.Split(',').Any(_currentUser.IsInRole) ||

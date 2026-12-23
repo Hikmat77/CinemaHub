@@ -59,7 +59,6 @@ public class PriceRuleService(IPriceRuleRepository repository, ICurrentUser curr
         return GenericResponse<bool>.Ok(true, "Қоида нест шуд");
     }
 
-    // CinemaId = null → қоида барои ҳамаи филиалҳо, онро фақат SuperAdmin идора мекунад
     private bool CanManage(int? cinemaId) =>
         cinemaId is null ? IsSuperAdmin : _currentUser.CanManageCinema(cinemaId.Value);
 

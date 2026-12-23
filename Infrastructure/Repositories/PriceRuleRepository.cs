@@ -10,7 +10,6 @@ public class PriceRuleRepository(AppDbContext context) : IPriceRuleRepository
 {
     private readonly AppDbContext _context = context;
 
-    // cinemaId = null → ҳама; вагарна қоидаҳои филиал ва қоидаҳои умумӣ
     public Task<List<GetPriceRuleDto>> GetAllAsync(int? cinemaId)
     {
         var query = _context.PriceRules.AsNoTracking();

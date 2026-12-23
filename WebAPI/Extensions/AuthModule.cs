@@ -67,6 +67,9 @@ public static class AuthModule
         services.AddScoped<ICityRepository, CityRepository>();
         services.AddScoped<ICityService, CityService>();
 
+        services.AddScoped<IRecommendationRepository, RecommendationRepository>();
+        services.AddScoped<IRecommendationService, RecommendationService>();
+
         return services;
     }
 

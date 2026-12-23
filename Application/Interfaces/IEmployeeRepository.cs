@@ -14,4 +14,6 @@ public interface IEmployeeRepository
     Task<bool> CreateUserAsync(AppUser user, string password, string role);
     Task AddAsync(Employee employee);
     Task UpdateAsync(int id, UpdateEmployeeDto dto);
+    Task LockAsync(int id);
+    Task<bool> HasFutureShiftsAsync(int id);
 }

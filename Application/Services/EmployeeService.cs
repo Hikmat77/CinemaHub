@@ -111,6 +111,11 @@ public class EmployeeService(
             if (!CanManage(employee))
                 return GenericResponse<bool>.Fail("Шумо ин кормандро нест карда наметавонед", 403);
 
+            await _repository.LockAsync(id);
+            if (await _repository.HasFutureShiftsAsync(id))
+                return GenericResponse<bool>.Fail(
+                    "Корманд сменаи оянда дорад, аввал онро нест кунед", 409);
+
             await _userRepository.SetActiveAsync(employee.UserId, false);
             return GenericResponse<bool>.Ok(true, "Корманд нест шуд");
         });

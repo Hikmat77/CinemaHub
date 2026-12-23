@@ -55,6 +55,14 @@ public class ShowtimeRepository(AppDbContext context) : IShowtimeRepository
     public Task<bool> HasTakenSeatsAsync(int showtimeId) =>
         _context.BookingSeats.AnyAsync(x => x.ShowtimeId == showtimeId && x.IsActive);
 
+    public Task<List<Showtime>> GetForDiscountAsync(DateTime startsBefore, int maxFilledPercent, int discountPercent) =>
+        _context.Showtimes
+            .Where(x => x.Status == ShowtimeStatus.Scheduled && x.DiscountPercent < discountPercent &&
+                x.StartsAt > DateTime.UtcNow && x.StartsAt < startsBefore &&
+                _context.BookingSeats.Count(b => b.ShowtimeId == x.Id && b.IsActive) * 100 <
+                _context.Seats.Count(s => s.HallId == x.HallId && !s.IsBroken) * maxFilledPercent)
+            .ToListAsync();
+
     public async Task AddAsync(Showtime showtime)
     {
         _context.Showtimes.Add(showtime);

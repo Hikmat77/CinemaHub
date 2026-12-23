@@ -1,6 +1,7 @@
 using Application.Contracts;
 using Application.Interfaces;
 using Application.Services;
+using Infrastructure.Jobs;
 using Infrastructure.Repositories;
 using Infrastructure.Stubs;
 using Quartz;
@@ -26,5 +27,6 @@ public static class ShowtimeModule
 
     public static void Register(IQuartzBuilder q)
     {
+        q.ScheduleJob<SmartDiscountJob>(x => x.WithSimpleSchedule(TimeSpan.FromMinutes(15)));
     }
 }

@@ -10,4 +10,5 @@ public interface IShowtimeService
     Task<GenericResponse<GetShowtimeDto>> CreateAsync(SaveShowtimeDto dto);
     Task<GenericResponse<GetShowtimeDto>> UpdateAsync(int id, SaveShowtimeDto dto);
     Task<GenericResponse<GetShowtimeDto>> CancelAsync(int id, CancelShowtimeDto dto);
+    Task<int> ApplySmartDiscountAsync();
 }

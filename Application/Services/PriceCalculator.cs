@@ -15,15 +15,18 @@ public static class PriceCalculator
         return Math.Round(Math.Max(price, basePrice * MinShare), 2, MidpointRounding.AwayFromZero);
     }
 
-    private static bool Matches(PriceRule rule, SeatType seatType, DateTime localStart) =>
-        (rule.SeatType is null || rule.SeatType == seatType) &&
-        rule.Days.HasFlag(ToWeekDay(localStart.DayOfWeek)) &&
-        IsInTime(rule.FromTime, rule.ToTime, TimeOnly.FromDateTime(localStart));
-
-    private static bool IsInTime(TimeOnly? from, TimeOnly? to, TimeOnly time)
+    private static bool Matches(PriceRule rule, SeatType seatType, DateTime localStart)
     {
-        if (from is not null && to is not null) return time.IsBetween(from.Value, to.Value);
-        return (from is null || time >= from) && (to is null || time < to);
+        if (rule.SeatType is not null && rule.SeatType != seatType) return false;
+
+        var from = rule.FromTime ?? TimeOnly.MinValue;
+        var to = rule.ToTime ?? TimeOnly.MinValue;
+        var time = TimeOnly.FromDateTime(localStart);
+        if (from != to && !time.IsBetween(from, to)) return false;
+
+        var startedYesterday = from > to && time < to;
+        var day = startedYesterday ? localStart.AddDays(-1).DayOfWeek : localStart.DayOfWeek;
+        return rule.Days.HasFlag(ToWeekDay(day));
     }
 
     private static WeekDays ToWeekDay(DayOfWeek day) => (WeekDays)(1 << (((int)day + 6) % 7));

@@ -14,6 +14,10 @@ public class ShowtimeService(
     ITicketFlow ticketFlow,
     IBookingFlow bookingFlow) : IShowtimeService
 {
+    private const int SmartDiscountPercent = 20;
+    private const int SmartDiscountHours = 2;
+    private const int SmartDiscountMaxFilledPercent = 30;
+
     private readonly IShowtimeRepository _repository = repository;
     private readonly ICurrentUser _currentUser = currentUser;
     private readonly IUnitOfWork _unitOfWork = unitOfWork;
@@ -75,6 +79,15 @@ public class ShowtimeService(
             return await OkAsync(id, "Сеанс бекор шуд");
         });
 
+    public async Task<int> ApplySmartDiscountAsync()
+    {
+        var showtimes = await _repository.GetForDiscountAsync(
+            DateTime.UtcNow.AddHours(SmartDiscountHours), SmartDiscountMaxFilledPercent, SmartDiscountPercent);
+        foreach (var showtime in showtimes) showtime.DiscountPercent = SmartDiscountPercent;
+        await _repository.SaveAsync();
+        return showtimes.Count;
+    }
+
     private async Task<(Showtime? Showtime, GenericResponse<GetShowtimeDto>? Error)> LockOwnAsync(int id)
     {
         var cinemaId = await _repository.GetCinemaIdAsync(id);
@@ -106,6 +119,7 @@ public class ShowtimeService(
         if (await _repository.HallIsBusyAsync(hall.Id, startsAt, endsAt, showtime.Id))
             return Fail("Дар ин вақт зал банд аст", 409);
 
+        if (showtime.StartsAt != startsAt) showtime.DiscountPercent = 0;
         showtime.MovieId = movie.Id;
         showtime.HallId = hall.Id;
         showtime.StartsAt = startsAt;

@@ -32,5 +32,6 @@ public static class ShowtimeModule
     public static void Register(IQuartzBuilder q)
     {
         q.ScheduleJob<ScreeningDeadlineJob>(x => x.WithSimpleSchedule(TimeSpan.FromMinutes(5)));
+        q.ScheduleJob<SmartDiscountJob>(x => x.WithSimpleSchedule(TimeSpan.FromMinutes(15)));
     }
 }

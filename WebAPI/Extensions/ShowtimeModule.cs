@@ -11,6 +11,9 @@ public static class ShowtimeModule
 {
     public static IServiceCollection AddShowtimeModule(this IServiceCollection services)
     {
+        services.AddScoped<IShowtimeRepository, ShowtimeRepository>();
+        services.AddScoped<IShowtimeService, ShowtimeService>();
+
         services.AddScoped<IPriceRuleRepository, PriceRuleRepository>();
         services.AddScoped<IPriceRuleService, PriceRuleService>();
         services.AddScoped<IPriceService, PriceService>();

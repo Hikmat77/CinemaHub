@@ -1,7 +1,9 @@
 using System.Text;
 using Application.Common;
 using Infrastructure.Auth;
+using Infrastructure.Data;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
@@ -39,6 +41,26 @@ public static class JwtExtensions
         };
         options.Events = new JwtBearerEvents
         {
+            OnTokenValidated = async context =>
+            {
+                var db = context.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
+                var userId = int.Parse(context.Principal!.FindFirst(AppClaims.UserId)!.Value);
+                var role = context.Principal.FindFirst(AppClaims.Role)?.Value;
+                var cinemaId = context.Principal.FindFirst(AppClaims.CinemaId)?.Value;
+
+                var isActive = await db.Users.AnyAsync(x => x.Id == userId && x.IsActive);
+                var currentRole = await db.UserRoles
+                    .Where(x => x.UserId == userId)
+                    .Join(db.Roles, x => x.RoleId, x => x.Id, (x, r) => r.Name)
+                    .FirstOrDefaultAsync();
+                var currentCinemaId = await db.Employees
+                    .Where(x => x.UserId == userId && x.IsActive)
+                    .Select(x => (int?)x.CinemaId)
+                    .FirstOrDefaultAsync();
+
+                if (!isActive || role != currentRole || cinemaId != currentCinemaId?.ToString())
+                    context.Fail("Аз нав ворид шавед");
+            },
             OnChallenge = context =>
             {
                 context.HandleResponse();

@@ -13,21 +13,12 @@ public class ReportRepository(AppDbContext context) : IReportRepository
     private DbConnection Connection => _context.Database.GetDbConnection();
     public async Task<List<RevenueDayDto>> GetRevenueAsync(ReportQuery query) =>
         (await Connection.QueryAsync<RevenueDayDto>("""
-            SELECT (m."At" AT TIME ZONE 'Asia/Dushanbe')::date AS "Date",
-                   SUM(m."Paid") AS "Paid",
-                   SUM(m."Refunded") AS "Refunded"
-            FROM (
-                SELECT p."PaidAt" AS "At", p."Amount" AS "Paid", 0 AS "Refunded"
-                FROM "Payments" p
-                WHERE p."PaidAt" >= @FromUtc AND p."PaidAt" < @ToUtc
-                  AND (@CinemaId::int IS NULL OR p."CinemaId" = @CinemaId)
-                UNION ALL
-                SELECT r."CreatedAt", 0, r."Amount"
-                FROM "Refunds" r
-                JOIN "Payments" p ON p."Id" = r."PaymentId"
-                WHERE r."CreatedAt" >= @FromUtc AND r."CreatedAt" < @ToUtc
-                  AND (@CinemaId::int IS NULL OR p."CinemaId" = @CinemaId)
-            ) m
+            SELECT (p."PaidAt" AT TIME ZONE 'Asia/Dushanbe')::date AS "Date",
+                   SUM(p."Amount") AS "Paid",
+                   SUM(p."RefundedAmount") AS "Refunded"
+            FROM "Payments" p
+            WHERE p."PaidAt" >= @FromUtc AND p."PaidAt" < @ToUtc
+              AND (@CinemaId::int IS NULL OR p."CinemaId" = @CinemaId)
             GROUP BY 1
             ORDER BY 1
             """, query)).AsList();

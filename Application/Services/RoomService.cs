@@ -213,7 +213,7 @@ public class RoomService(
             votes.FirstOrDefault(x => x.UserId == userId)?.RoomOptionId, members, options), message, statusCode);
     }
 
-    private static string Normalize(string code) => code.Trim().ToUpperInvariant();
+    private static string Normalize(string? code) => (code ?? string.Empty).Trim().ToUpperInvariant();
 
     private static bool IsMember(Room room, int userId) => room.Members.Any(x => x.UserId == userId);
 

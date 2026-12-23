@@ -36,9 +36,14 @@ public class ReviewRepository(AppDbContext context) : IReviewRepository
 
     public async Task UpdateMovieRatingAsync(int movieId)
     {
+        await _context.Movies
+            .Where(x => x.Id == movieId)
+            .ExecuteUpdateAsync(s => s.SetProperty(x => x.Rating, x => x.Rating));
+
         var average = await _context.Reviews.Where(x => x.MovieId == movieId).AverageAsync(x => (decimal?)x.Score);
-        var movie = await _context.Movies.FirstAsync(x => x.Id == movieId);
-        movie.Rating = Math.Round(average ?? 0, 2);
-        await _context.SaveChangesAsync();
+        var rating = Math.Round(average ?? 0, 2);
+        await _context.Movies
+            .Where(x => x.Id == movieId)
+            .ExecuteUpdateAsync(s => s.SetProperty(x => x.Rating, rating));
     }
 }

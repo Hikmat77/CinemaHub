@@ -11,6 +11,7 @@ using Infrastructure.Repositories;
 using Infrastructure.Services;
 using Microsoft.AspNetCore.Identity;
 using Quartz;
+using StackExchange.Redis;
 
 namespace WebAPI.Extensions;
 
@@ -24,7 +25,15 @@ public static class AuthModule
 
         var redis = configuration.GetConnectionString("Redis");
         if (string.IsNullOrWhiteSpace(redis)) services.AddDistributedMemoryCache();
-        else services.AddStackExchangeRedisCache(options => options.Configuration = redis);
+        else services.AddStackExchangeRedisCache(options =>
+        {
+            var settings = ConfigurationOptions.Parse(redis);
+            settings.AbortOnConnectFail = false;
+            settings.ConnectTimeout = 1000;
+            settings.AsyncTimeout = 1000;
+            settings.BacklogPolicy = BacklogPolicy.FailFast;
+            options.ConfigurationOptions = settings;
+        });
         services.AddScoped<ICacheService, CacheService>();
 
         services.AddIdentityCore<AppUser>(options =>

@@ -7,11 +7,16 @@ using Domain.Entities;
 
 namespace Application.Services;
 
-public class ReviewService(IReviewRepository repository, ICurrentUser currentUser, ICacheService cache) : IReviewService
+public class ReviewService(
+    IReviewRepository repository,
+    ICurrentUser currentUser,
+    ICacheService cache,
+    IUnitOfWork unitOfWork) : IReviewService
 {
     private readonly IReviewRepository _repository = repository;
     private readonly ICurrentUser _currentUser = currentUser;
     private readonly ICacheService _cache = cache;
+    private readonly IUnitOfWork _unitOfWork = unitOfWork;
 
     public async Task<PagedResponse<GetReviewDto>> GetByMovieAsync(int movieId, PagedFilter filter)
     {
@@ -69,7 +74,11 @@ public class ReviewService(IReviewRepository repository, ICurrentUser currentUse
 
     private async Task RefreshRatingAsync(int movieId)
     {
-        await _repository.UpdateMovieRatingAsync(movieId);
+        await _unitOfWork.ExecuteAsync(async () =>
+        {
+            await _repository.UpdateMovieRatingAsync(movieId);
+            return GenericResponse<bool>.Ok(true);
+        });
         await _cache.RemoveAsync(CacheKeys.Movie(movieId));
     }
 

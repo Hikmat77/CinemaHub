@@ -10,4 +10,4 @@ public record SavePriceRuleDto(
     TimeOnly? ToTime,
     SeatType? SeatType,
     int Percent,
-    bool IsActive = true);
+    bool? IsActive = null);

@@ -82,7 +82,7 @@ public class PriceRuleService(IPriceRuleRepository repository, ICurrentUser curr
         rule.ToTime = dto.ToTime;
         rule.SeatType = dto.SeatType;
         rule.Percent = dto.Percent;
-        rule.IsActive = dto.IsActive;
+        rule.IsActive = dto.IsActive ?? rule.IsActive;
     }
 
     private static GenericResponse<GetPriceRuleDto> Fail(string message, int statusCode) =>

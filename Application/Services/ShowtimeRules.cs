@@ -7,9 +7,10 @@ public static class ShowtimeRules
     public static DateTime GetEndsAt(DateTime startsAt, int movieMinutes) =>
         startsAt.AddMinutes(movieMinutes + CleaningMinutes);
 
-    // Ҳамаи вақтҳо маҳаллӣ. Агар кинотеатр баъди нисфи шаб баста шавад (10:00–02:00), рӯзи корӣ ба рӯзи дигар мегузарад
     public static bool FitsWorkingHours(DateTime startsAt, DateTime endsAt, TimeOnly opensAt, TimeOnly closesAt)
     {
+        if (opensAt == closesAt) return true;
+
         var overnight = closesAt <= opensAt;
         var day = startsAt.Date;
         if (overnight && TimeOnly.FromDateTime(startsAt) < closesAt) day = day.AddDays(-1);

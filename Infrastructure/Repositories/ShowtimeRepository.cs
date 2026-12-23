@@ -31,15 +31,12 @@ public class ShowtimeRepository(AppDbContext context) : IShowtimeRepository
     public Task<Movie?> GetMovieAsync(int movieId) =>
         _context.Movies.AsNoTracking().FirstOrDefaultAsync(x => x.Id == movieId);
 
-    // FOR UPDATE: то охири transaction дигарон интизор мешаванд, пас ду менеҷер
-    // якбора дар як зал ду сеанси бархӯрда сохта наметавонанд
     public async Task<Hall?> LockHallAsync(int hallId)
     {
         await _context.Database.ExecuteSqlAsync($"""SELECT 1 FROM "Halls" WHERE "Id" = {hallId} FOR UPDATE""");
         return await _context.Halls.AsNoTracking().Include(x => x.Cinema).FirstOrDefaultAsync(x => x.Id == hallId);
     }
 
-    // Қуфл + SaveChanges ба ҷойи ExecuteUpdateAsync: ивазкунӣ атомӣ мемонад ва AuditLog ҳам навишта мешавад
     public async Task<Showtime?> LockAsync(int id)
     {
         await _context.Database.ExecuteSqlAsync($"""SELECT 1 FROM "Showtimes" WHERE "Id" = {id} FOR UPDATE""");

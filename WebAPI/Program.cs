@@ -29,6 +29,7 @@ builder.Services
     .AddShowtimeModule()
     .AddBookingModule()
     .AddPaymentModule();
+builder.Services.AddScoped<DemoDataSeeder>();
 
 builder.Services.AddValidatorsFromAssemblyContaining<SaveCityValidator>();
 builder.Services
@@ -68,6 +69,7 @@ using (var scope = app.Services.CreateScope())
         await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
 
     await scope.ServiceProvider.GetRequiredService<DbSeeder>().SeedAsync();
+    await scope.ServiceProvider.GetRequiredService<DemoDataSeeder>().SeedAsync();
 }
 
 app.UseMiddleware<ExceptionMiddleware>();

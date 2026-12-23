@@ -74,16 +74,17 @@ public class UserService(
             return GenericResponse<bool>.Ok(true, "Нақш иваз шуд");
         });
 
-    public async Task<GenericResponse<bool>> UnblockBookingAsync(int id)
-    {
-        var user = await _repository.GetByIdAsync(id);
-        if (user is null) return GenericResponse<bool>.Fail("Корбар ёфт нашуд", 404);
-        if (!CanManage(user))
-            return GenericResponse<bool>.Fail("Шумо ин корбарро иваз карда наметавонед", 403);
+    public Task<GenericResponse<bool>> UnblockBookingAsync(int id) =>
+        _unitOfWork.ExecuteAsync(async () =>
+        {
+            var user = await _repository.GetByIdAsync(id);
+            if (user is null) return GenericResponse<bool>.Fail("Корбар ёфт нашуд", 404);
+            if (!CanManage(user))
+                return GenericResponse<bool>.Fail("Шумо ин корбарро иваз карда наметавонед", 403);
 
-        await _repository.UnblockBookingAsync(id);
-        return GenericResponse<bool>.Ok(true, "Брон барои корбар кушода шуд");
-    }
+            await _repository.UnblockBookingAsync(id);
+            return GenericResponse<bool>.Ok(true, "Брон барои корбар кушода шуд");
+        });
 
     private bool CanSee(GetUserDto user) =>
         IsSuperAdmin ||

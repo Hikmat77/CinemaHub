@@ -28,7 +28,8 @@ public class FoodOrderRepository(AppDbContext context) : IFoodOrderRepository
 
     public Task<List<GetFoodOrderDto>> GetByCinemaAsync(int cinemaId) =>
         ToDto(_context.FoodOrders.Where(x => x.CinemaId == cinemaId)
-            .OrderByDescending(x => x.Id).Take(MaxOrders)).ToListAsync();
+            .OrderBy(x => x.Status == FoodOrderStatus.Paid || x.Status == FoodOrderStatus.Ready ? 0 : 1)
+            .ThenByDescending(x => x.Id).Take(MaxOrders)).ToListAsync();
 
     public async Task<bool> TryChangeStatusAsync(int id, FoodOrderStatus from, FoodOrderStatus to) =>
         await _context.FoodOrders.Where(x => x.Id == id && x.Status == from)

@@ -70,7 +70,8 @@ public class FoodOrderService(
                 PaymentPurpose.FoodOrder, id, order.CinemaId, order.UserId, order.Total, dto.Method, dto.TestCard));
             if (!charge.Success) return Fail(charge.Message, charge.StatusCode);
 
-            return await OkAsync(id, "Пардохт қабул шуд");
+            var paid = (await _repository.GetByIdAsync(id))!;
+            return GenericResponse<GetFoodOrderDto>.Ok(IsOwner(paid) ? paid : HideCode(paid), "Пардохт қабул шуд");
         });
 
     public async Task<GenericResponse<List<GetFoodOrderDto>>> GetMyAsync()

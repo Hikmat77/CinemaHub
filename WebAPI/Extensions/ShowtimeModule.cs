@@ -14,7 +14,9 @@ public static class ShowtimeModule
         services.AddScoped<IShowtimeRepository, ShowtimeRepository>();
         services.AddScoped<IShowtimeService, ShowtimeService>();
 
-        services.AddScoped<IPriceService, StubPriceService>();
+        services.AddScoped<IPriceRuleRepository, PriceRuleRepository>();
+        services.AddScoped<IPriceRuleService, PriceRuleService>();
+        services.AddScoped<IPriceService, PriceService>();
         services.AddScoped<IPromoCodeService, StubPromoCodeService>();
         services.AddScoped<ILoyaltyService, StubLoyaltyService>();
         services.AddScoped<IWaitlistService, StubWaitlistService>();

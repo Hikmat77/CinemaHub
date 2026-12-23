@@ -47,7 +47,6 @@ public class GenreService(IGenreRepository repository, ICacheService cache) : IG
         await _repository.SaveAsync();
         await _cache.RemoveAsync(CacheKeys.Genres);
 
-        // номи жанр дар кэши филмҳо ҳам ҳаст, онҳоро низ тоза мекунем
         foreach (var movieId in await _repository.GetMovieIdsAsync(id))
             await _cache.RemoveAsync(CacheKeys.Movie(movieId));
 

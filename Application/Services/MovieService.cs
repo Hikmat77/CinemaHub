@@ -15,7 +15,7 @@ public class MovieService(IMovieRepository repository, ICacheService cache) : IM
     {
         var (movies, total) = await _repository.GetPagedAsync(filter);
         var items = movies.Select(ToDto).ToList();
-                return PagedResponse<GetMovieDto>.Ok(items, total, filter);
+        return PagedResponse<GetMovieDto>.Ok(items, total, filter);
     }
 
     public async Task<GenericResponse<GetMovieDto>> GetByIdAsync(int id)
@@ -54,6 +54,9 @@ public class MovieService(IMovieRepository repository, ICacheService cache) : IM
         var genreIds = dto.GenreIds.Distinct().ToList();
         if (await _repository.CountGenresAsync(genreIds) != genreIds.Count)
             return GenericResponse<GetMovieDto>.Fail("Баъзе жанрҳо ёфт нашуданд", 404);
+
+        if (movie.DurationMinutes != dto.DurationMinutes && await _repository.IsUsedAsync(id))
+            return GenericResponse<GetMovieDto>.Fail("Филм сеанс дорад, давомнокиаш иваз намешавад", 409);
 
         Fill(movie, dto);
         await _repository.UpdateGenresAsync(movie, genreIds);

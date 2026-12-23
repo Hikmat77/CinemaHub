@@ -63,7 +63,6 @@ public class MovieRepository(AppDbContext context) : IMovieRepository
 
     public async Task DeleteAsync(Movie movie)
     {
-        // OnDelete = Restrict, барои ҳамин аввал сатрҳои вобастаро нест мекунем
         var reviews = await _context.Reviews.Where(x => x.MovieId == movie.Id).ToListAsync();
         _context.Reviews.RemoveRange(reviews);
         _context.MovieGenres.RemoveRange(movie.MovieGenres);

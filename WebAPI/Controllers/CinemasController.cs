@@ -17,7 +17,7 @@ public class CinemasController(ICinemaService service) : BaseController
     [HttpGet("{id:int}"), AllowAnonymous]
     public async Task<IActionResult> GetById(int id) => Result(await _service.GetByIdAsync(id));
 
-    [HttpPost, Authorize(Roles = Roles.Admins)]
+    [HttpPost, Authorize(Roles = Roles.SuperAdmin)]
     public async Task<IActionResult> Create(SaveCinemaDto dto) => Result(await _service.CreateAsync(dto));
 
     [HttpPut("{id:int}"), Authorize(Roles = Roles.Admins)]

@@ -14,6 +14,5 @@ public class SaveCinemaValidator : AbstractValidator<SaveCinemaDto>
                                .MaximumLength(200).WithMessage("Суроға аз 200 ҳарф зиёд набошад");
         RuleFor(x => x.Phone).NotEmpty().WithMessage("Телефон ҳатмист")
                              .MaximumLength(20).WithMessage("Телефон аз 20 аломат зиёд набошад");
-        RuleFor(x => x.ClosesAt).NotEqual(x => x.OpensAt).WithMessage("Вақти кушодан ва пӯшидан як хел набошад");
     }
 }

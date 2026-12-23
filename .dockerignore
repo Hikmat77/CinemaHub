@@ -1,0 +1,15 @@
+**/bin/
+**/obj/
+**/.vs/
+**/.vscode/
+.git/
+.claude/
+docs/
+CLAUDE.md
+**/.env
+**/.env.*
+**/appsettings.Local.json
+**/*.user
+Dockerfile
+.dockerignore
+docker-compose.yml

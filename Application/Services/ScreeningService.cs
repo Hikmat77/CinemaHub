@@ -141,6 +141,10 @@ public class ScreeningService(
                     ? "Ин қадар ҷойи холӣ намондааст"
                     : "Ҷамъоварӣ барои ин сеанс кушода нест", 409);
 
+            var hall = await _showtimeRepository.LockHallAsync(screening.HallId!.Value);
+            if (hall is null || !hall.IsActive || !hall.Cinema.IsActive)
+                return FailPledge("Зал ё кинотеатр ғайрифаъол аст", 409);
+
             var pledge = new ScreeningPledge
             {
                 ScreeningRequestId = id,
@@ -195,12 +199,10 @@ public class ScreeningService(
 
     private async Task<GenericResponse<bool>> ConfirmAsync(ScreeningRequest screening)
     {
-        await _showtimeRepository.LockHallAsync(screening.HallId!.Value);
-
         var showtime = new Showtime
         {
             MovieId = screening.MovieId,
-            HallId = screening.HallId.Value,
+            HallId = screening.HallId!.Value,
             StartsAt = screening.StartsAt,
             EndsAt = ShowtimeRules.GetEndsAt(screening.StartsAt, screening.Movie.DurationMinutes),
             BasePrice = screening.PricePerSeat!.Value

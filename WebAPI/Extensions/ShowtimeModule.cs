@@ -22,8 +22,14 @@ public static class ShowtimeModule
         services.AddScoped<IScreeningRepository, ScreeningRepository>();
         services.AddScoped<IScreeningService, ScreeningService>();
 
-        services.AddScoped<IPromoCodeService, StubPromoCodeService>();
-        services.AddScoped<ILoyaltyService, StubLoyaltyService>();
+        services.AddScoped<IPromoCodeRepository, PromoCodeRepository>();
+        services.AddScoped<IPromoCodeAdminService, PromoCodeAdminService>();
+        services.AddScoped<IPromoCodeService, PromoCodeService>();
+
+        services.AddScoped<ILoyaltyRepository, LoyaltyRepository>();
+        services.AddScoped<ILoyaltyAccountService, LoyaltyAccountService>();
+        services.AddScoped<ILoyaltyService, LoyaltyService>();
+
         services.AddScoped<IWaitlistService, StubWaitlistService>();
 
         return services;

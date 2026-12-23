@@ -9,7 +9,6 @@ using Infrastructure.Data.Seed;
 using Infrastructure.Email;
 using Infrastructure.Repositories;
 using Infrastructure.Services;
-using Infrastructure.Stubs;
 using Microsoft.AspNetCore.Identity;
 using Quartz;
 
@@ -49,10 +48,15 @@ public static class AuthModule
         services.AddScoped<DbSeeder>();
 
         services.AddScoped<INotificationService, NotificationService>();
+        services.AddScoped<INotificationRepository, NotificationRepository>();
+        services.AddScoped<IUserNotificationService, UserNotificationService>();
         services.AddScoped<IEmailQueue, EmailQueue>();
         services.Configure<SmtpSettings>(configuration.GetSection("Smtp"));
         services.AddHostedService<EmailSenderWorker>();
-        services.AddScoped<IUserGuardService, StubUserGuardService>();
+        services.AddScoped<IUserGuardService, UserGuardService>();
+
+        services.AddScoped<IAuditLogRepository, AuditLogRepository>();
+        services.AddScoped<IAuditLogService, AuditLogService>();
 
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IUserService, UserService>();

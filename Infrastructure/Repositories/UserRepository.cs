@@ -59,13 +59,17 @@ public class UserRepository(AppDbContext context, RefreshTokenService refreshTok
         await _context.SaveChangesAsync();
     }
 
-    public Task UnblockBookingAsync(int id)
+    public async Task UnblockBookingAsync(int id)
     {
+        await _context.Database.ExecuteSqlAsync(
+            $"SELECT 1 FROM \"AspNetUsers\" WHERE \"Id\" = {id} FOR NO KEY UPDATE");
+
+        var now = DateTime.UtcNow;
         var stamp = Guid.NewGuid().ToString();
-        return _context.Users
+        await _context.Users
             .Where(x => x.Id == id)
             .ExecuteUpdateAsync(s => s
-                .SetProperty(x => x.BookingBlockedUntil, (DateTime?)null)
+                .SetProperty(x => x.BookingBlockedUntil, now)
                 .SetProperty(x => x.ConcurrencyStamp, stamp));
     }
 

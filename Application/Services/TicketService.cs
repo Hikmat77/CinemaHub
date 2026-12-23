@@ -50,6 +50,7 @@ public class TicketService(
             var ticket = await _repository.GetByCodeAsync(code);
             if (ticket is null) return Fail("Билет ёфт нашуд", 404);
             if (!_currentUser.CanManageCinema(ticket.CinemaId)) return Fail("Ин билети филиали дигар аст", 403);
+            if (ticket.Status != TicketStatus.Active) return Fail(WhyNotActive(ticket.Status), 409);
 
             var now = DateTime.UtcNow;
             if (now < ticket.StartsAt.AddMinutes(-CheckOpensMinutes))
@@ -101,7 +102,9 @@ public class TicketService(
         IsOwner(ticket) ||
         (Roles.Desk.Split(',').Any(_currentUser.IsInRole) && _currentUser.CanManageCinema(ticket.CinemaId));
 
-    private async Task<string> WhyNotActiveAsync(int id) => (await _repository.FindAsync(id))?.Status switch
+    private async Task<string> WhyNotActiveAsync(int id) => WhyNotActive((await _repository.FindAsync(id))?.Status);
+
+    private static string WhyNotActive(TicketStatus? status) => status switch
     {
         TicketStatus.Used => "Билет аллакай истифода шудааст",
         TicketStatus.Listed => "Билет дар бозор аст, аввал эълонро бекор кунед",

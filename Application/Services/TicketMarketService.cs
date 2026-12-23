@@ -82,8 +82,10 @@ public class TicketMarketService(
             await _ticketRepository.LockShowtimeAsync(listing.ShowtimeId);
             await _repository.LockTicketAsync(listing.TicketId);
 
-            if (!await _repository.TrySellAsync(id, buyerId)) return Fail("Билет аллакай фурӯхта шуд", 409);
+            if (!await _repository.TrySellAsync(id, buyerId)) return Fail(await WhyClosedAsync(id), 409);
             var ticket = (await _ticketRepository.FindAsync(listing.TicketId))!;
+            if (listing.Price > await _paymentRepository.LockRemainingAsync(ticket.PaymentId))
+                return Fail("Ин эълон дастрас нест, қисми пули билет аллакай баргаштааст", 409);
 
             var charge = await _paymentFlow.ChargeAsync(new ChargeRequest(
                 PaymentPurpose.TicketListing, id, listing.CinemaId, buyerId,
@@ -143,6 +145,14 @@ public class TicketMarketService(
         await _repository.UnlistTicketAsync(listing.TicketId);
         return true;
     }
+
+    private async Task<string> WhyClosedAsync(int id) => (await _repository.GetByIdAsync(id))?.Status switch
+    {
+        ListingStatus.Sold => "Билет аллакай фурӯхта шуд",
+        ListingStatus.Cancelled => "Эълон бекор шудааст",
+        ListingStatus.Expired => "Фурӯши ин билет тамом шуд",
+        _ => "Эълон иваз шуд, аз нав кӯшиш кунед"
+    };
 
     private static GenericResponse<GetTicketDto> Fail(string message, int statusCode) =>
         GenericResponse<GetTicketDto>.Fail(message, statusCode);

@@ -64,6 +64,12 @@ public class EmployeeRepository(AppDbContext context, UserManager<AppUser> userM
                 .SetProperty(x => x.ConcurrencyStamp, stamp));
     }
 
+    public Task LockAsync(int id) =>
+        _context.Database.ExecuteSqlAsync($"""SELECT 1 FROM "Employees" WHERE "Id" = {id} FOR UPDATE""");
+
+    public Task<bool> HasFutureShiftsAsync(int id) =>
+        _context.Shifts.AnyAsync(x => x.EmployeeId == id && x.StartsAt > DateTime.UtcNow);
+
     private IQueryable<Employee> Filter(EmployeeFilter filter)
     {
         var query = _context.Employees.AsNoTracking();

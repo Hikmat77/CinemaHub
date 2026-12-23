@@ -10,6 +10,7 @@ namespace Application.Services;
 public class PaymentService(
     IPaymentRepository repository,
     ITicketRepository ticketRepository,
+    IFoodOrderRepository foodOrderRepository,
     IPaymentFlow paymentFlow,
     ITicketFlow ticketFlow,
     IBookingFlow bookingFlow,
@@ -20,6 +21,7 @@ public class PaymentService(
 {
     private readonly IPaymentRepository _repository = repository;
     private readonly ITicketRepository _ticketRepository = ticketRepository;
+    private readonly IFoodOrderRepository _foodOrderRepository = foodOrderRepository;
     private readonly IPaymentFlow _paymentFlow = paymentFlow;
     private readonly ITicketFlow _ticketFlow = ticketFlow;
     private readonly IBookingFlow _bookingFlow = bookingFlow;
@@ -107,6 +109,7 @@ public class PaymentService(
 
                 foreach (var bookingSeatId in bookingSeatIds)
                     await _bookingFlow.ReleaseSeatAsync(bookingSeatId);
+                if (payment.Purpose == PaymentPurpose.FoodOrder) await CancelFoodOrderAsync(payment.ReferenceId);
             }
 
             var remaining = await _repository.LockRemainingAsync(id);
@@ -124,6 +127,13 @@ public class PaymentService(
 
             return GenericResponse<GetPaymentDto>.Ok((await _repository.GetByIdAsync(id))!, "Пул баргашт");
         });
+
+    private async Task CancelFoodOrderAsync(int orderId)
+    {
+        if (await _foodOrderRepository.TryChangeStatusAsync(orderId, FoodOrderStatus.Paid, FoodOrderStatus.Cancelled) ||
+            await _foodOrderRepository.TryChangeStatusAsync(orderId, FoodOrderStatus.Ready, FoodOrderStatus.Cancelled))
+            await _foodOrderRepository.ReturnStockAsync(orderId);
+    }
 
     private bool CanPay(BookingToPayDto booking) =>
         (booking.UserId is not null && booking.UserId == _currentUser.UserId) ||

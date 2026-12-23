@@ -17,6 +17,8 @@ public static class PaymentModule
 
         services.AddScoped<IReportRepository, ReportRepository>();
         services.AddScoped<IReportService, ReportService>();
+        services.AddScoped<IDailyReportRepository, DailyReportRepository>();
+        services.AddScoped<IDailyReportService, DailyReportService>();
 
         services.AddScoped<ITicketRepository, TicketRepository>();
         services.AddScoped<ITicketService, TicketService>();
@@ -24,6 +26,11 @@ public static class PaymentModule
 
         services.AddScoped<ITicketMarketRepository, TicketMarketRepository>();
         services.AddScoped<ITicketMarketService, TicketMarketService>();
+
+        services.AddScoped<IProductRepository, ProductRepository>();
+        services.AddScoped<IProductService, ProductService>();
+        services.AddScoped<IFoodOrderRepository, FoodOrderRepository>();
+        services.AddScoped<IFoodOrderService, FoodOrderService>();
 
         return services;
     }
@@ -33,5 +40,9 @@ public static class PaymentModule
         q.ScheduleJob<ExpireListingsJob>(trigger => trigger
             .WithIdentity(nameof(ExpireListingsJob))
             .WithSimpleSchedule(x => x.WithInterval(TimeSpan.FromMinutes(5)).RepeatForever()));
+        q.ScheduleJob<DailyReportJob>(trigger => trigger
+            .WithIdentity(nameof(DailyReportJob))
+            .WithCronSchedule("0 55 23 * * ?",
+                x => x.InTimeZone(TimeZoneInfo.FindSystemTimeZoneById("Asia/Dushanbe"))));
     }
 }

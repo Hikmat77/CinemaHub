@@ -40,7 +40,9 @@ public class WaitlistRepository(AppDbContext context) : IWaitlistRepository
 
     public Task<WaitlistEntry?> GetFirstWaitingAsync(int showtimeId) =>
         _context.WaitlistEntries.AsNoTracking()
-            .Where(x => x.ShowtimeId == showtimeId && x.Status == WaitlistStatus.Waiting)
+            .Where(x => x.ShowtimeId == showtimeId && x.Status == WaitlistStatus.Waiting &&
+                !_context.BookingSeats.Any(s =>
+                    s.ShowtimeId == showtimeId && s.IsActive && s.Booking.UserId == x.UserId))
             .OrderBy(x => x.Id).FirstOrDefaultAsync();
 
     public async Task<bool> TryMarkNotifiedAsync(int id) =>

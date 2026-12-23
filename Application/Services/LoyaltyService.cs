@@ -32,6 +32,7 @@ public class LoyaltyService(ILoyaltyRepository repository) : ILoyaltyService
         var spent = (await _repository.GetByBookingAsync(bookingId)).FirstOrDefault(x => x.Type == BonusType.Spend);
         if (spent is null) return;
 
+        await _repository.LockReturnsAsync();
         var account = (await _repository.LockAsync(await _repository.GetUserIdAsync(spent.LoyaltyAccountId)))!;
         if ((await _repository.GetByBookingAsync(bookingId)).Any(x => x.Type == BonusType.Return)) return;
 

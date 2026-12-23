@@ -12,6 +12,7 @@ public interface ILoyaltyRepository
 
     Task EnsureAsync(int userId);
     Task<LoyaltyAccount?> LockAsync(int userId);
+    Task LockReturnsAsync();
     Task<List<BonusTransaction>> GetByBookingAsync(int bookingId);
     Task<int> GetUserIdAsync(int accountId);
     Task AddTransactionAsync(BonusTransaction transaction);

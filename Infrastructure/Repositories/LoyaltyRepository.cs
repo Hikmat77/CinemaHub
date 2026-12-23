@@ -41,6 +41,9 @@ public class LoyaltyRepository(AppDbContext context) : ILoyaltyRepository
         return await _context.LoyaltyAccounts.FirstOrDefaultAsync(x => x.UserId == userId);
     }
 
+    public Task LockReturnsAsync() =>
+        _context.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock(7001)");
+
     public Task<List<BonusTransaction>> GetByBookingAsync(int bookingId) =>
         _context.BonusTransactions.AsNoTracking().Where(x => x.BookingId == bookingId).ToListAsync();
 

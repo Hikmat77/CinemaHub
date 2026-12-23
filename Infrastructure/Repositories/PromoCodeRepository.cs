@@ -48,8 +48,10 @@ public class PromoCodeRepository(AppDbContext context) : IPromoCodeRepository
     public async Task ReleaseAsync(int bookingId)
     {
         var usage = await _context.PromoCodeUsages.AsNoTracking().FirstOrDefaultAsync(x => x.BookingId == bookingId);
-        if (usage is null || await _context.PromoCodeUsages.Where(x => x.Id == usage.Id).ExecuteDeleteAsync() == 0)
-            return;
+        if (usage is null) return;
+
+        await _context.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock(7001)");
+        if (await _context.PromoCodeUsages.Where(x => x.Id == usage.Id).ExecuteDeleteAsync() == 0) return;
 
         await _context.PromoCodes
             .Where(x => x.Id == usage.PromoCodeId)

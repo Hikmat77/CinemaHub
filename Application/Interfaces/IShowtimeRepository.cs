@@ -14,6 +14,7 @@ public interface IShowtimeRepository
     Task<Showtime?> LockAsync(int id);
     Task<bool> HallIsBusyAsync(int hallId, DateTime startsAt, DateTime endsAt, int exceptId);
     Task<bool> HasTakenSeatsAsync(int showtimeId);
+    Task<List<Showtime>> GetForDiscountAsync(DateTime startsBefore, int maxFilledPercent, int discountPercent);
     Task AddAsync(Showtime showtime);
     Task SaveAsync();
 }

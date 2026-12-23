@@ -14,6 +14,9 @@ public static class PaymentModule
         services.AddScoped<IPaymentService, PaymentService>();
         services.AddScoped<IPaymentFlow, PaymentFlow>();
 
+        services.AddScoped<IReportRepository, ReportRepository>();
+        services.AddScoped<IReportService, ReportService>();
+
         services.AddScoped<ITicketRepository, TicketRepository>();
         services.AddScoped<ITicketService, TicketService>();
         services.AddScoped<ITicketFlow, TicketFlow>();

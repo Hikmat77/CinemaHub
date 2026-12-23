@@ -13,6 +13,8 @@ services:
       ConnectionStrings__Redis: redis:6379
       Jwt__Key: ${Jwt__Key:?Jwt__Key is not set in .env}
       Seed__AdminPassword: ${Seed__AdminPassword:-}
+      Seed__DemoData: ${Seed__DemoData:-false}
+      Seed__DemoPassword: ${Seed__DemoPassword:-}
       Database__MigrateOnStartup: ${Database__MigrateOnStartup:-false}
       Swagger__Enabled: ${Swagger__Enabled:-false}
       Smtp__Host: ${Smtp__Host:-}

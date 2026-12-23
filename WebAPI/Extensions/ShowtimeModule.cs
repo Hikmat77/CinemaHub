@@ -3,7 +3,6 @@ using Application.Interfaces;
 using Application.Services;
 using Infrastructure.Jobs;
 using Infrastructure.Repositories;
-using Infrastructure.Stubs;
 using Quartz;
 
 namespace WebAPI.Extensions;
@@ -22,9 +21,17 @@ public static class ShowtimeModule
         services.AddScoped<IScreeningRepository, ScreeningRepository>();
         services.AddScoped<IScreeningService, ScreeningService>();
 
-        services.AddScoped<IPromoCodeService, StubPromoCodeService>();
-        services.AddScoped<ILoyaltyService, StubLoyaltyService>();
-        services.AddScoped<IWaitlistService, StubWaitlistService>();
+        services.AddScoped<IPromoCodeRepository, PromoCodeRepository>();
+        services.AddScoped<IPromoCodeAdminService, PromoCodeAdminService>();
+        services.AddScoped<IPromoCodeService, PromoCodeService>();
+
+        services.AddScoped<ILoyaltyRepository, LoyaltyRepository>();
+        services.AddScoped<ILoyaltyAccountService, LoyaltyAccountService>();
+        services.AddScoped<ILoyaltyService, LoyaltyService>();
+
+        services.AddScoped<IWaitlistRepository, WaitlistRepository>();
+        services.AddScoped<IWaitlistEntryService, WaitlistEntryService>();
+        services.AddScoped<IWaitlistService, WaitlistService>();
 
         return services;
     }

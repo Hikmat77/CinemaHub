@@ -12,7 +12,7 @@ public class JwtTokenService(IOptions<JwtSettings> options)
 {
     private readonly JwtSettings _settings = options.Value;
 
-    public LoginResultDto Create(AppUser user, IEnumerable<string> roles, int? cinemaId)
+    public LoginResultDto Create(AppUser user, IEnumerable<string> roles, int? cinemaId, string refreshToken)
     {
         var claims = new List<Claim>
         {
@@ -34,6 +34,6 @@ public class JwtTokenService(IOptions<JwtSettings> options)
             SigningCredentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256)
         });
 
-        return new LoginResultDto(token, expiresAt);
+        return new LoginResultDto(token, expiresAt, refreshToken);
     }
 }

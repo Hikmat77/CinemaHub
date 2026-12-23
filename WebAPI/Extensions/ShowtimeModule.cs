@@ -1,4 +1,8 @@
 using Application.Contracts;
+using Application.Interfaces;
+using Application.Services;
+using Infrastructure.Jobs;
+using Infrastructure.Repositories;
 using Infrastructure.Stubs;
 using Quartz;
 
@@ -8,7 +12,12 @@ public static class ShowtimeModule
 {
     public static IServiceCollection AddShowtimeModule(this IServiceCollection services)
     {
-        services.AddScoped<IPriceService, StubPriceService>();
+        services.AddScoped<IShowtimeRepository, ShowtimeRepository>();
+        services.AddScoped<IShowtimeService, ShowtimeService>();
+
+        services.AddScoped<IPriceRuleRepository, PriceRuleRepository>();
+        services.AddScoped<IPriceRuleService, PriceRuleService>();
+        services.AddScoped<IPriceService, PriceService>();
         services.AddScoped<IPromoCodeService, StubPromoCodeService>();
         services.AddScoped<ILoyaltyService, StubLoyaltyService>();
         services.AddScoped<IWaitlistService, StubWaitlistService>();
@@ -18,5 +27,6 @@ public static class ShowtimeModule
 
     public static void Register(IQuartzBuilder q)
     {
+        q.ScheduleJob<SmartDiscountJob>(x => x.WithSimpleSchedule(TimeSpan.FromMinutes(15)));
     }
 }

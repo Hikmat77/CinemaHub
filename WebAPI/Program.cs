@@ -14,6 +14,12 @@ using WebAPI.Middleware;
 var builder = WebApplication.CreateBuilder(args);
 var configuration = builder.Configuration;
 
+var port = configuration["PORT"];
+if (port is not null || !builder.Environment.IsDevelopment())
+    builder.WebHost.UseUrls($"http://*:{port ?? "8080"}");
+
+builder.Services.AddHealthChecks();
+
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(configuration.GetConnectionString("Default")));
 
@@ -32,8 +38,9 @@ builder.Services
         options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
     })
     .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()))
-    .ConfigureApiBehaviorOptions(options => options.InvalidModelStateResponseFactory = _ =>
-        new BadRequestObjectResult(GenericResponse<object>.Fail("Маълумоти дархост нодуруст аст")));
+    .ConfigureApiBehaviorOptions(options => options.InvalidModelStateResponseFactory = context =>
+        new BadRequestObjectResult(GenericResponse<object>.Fail(
+            "Маълумоти дархост нодуруст аст", 400, context.GetModelErrors())));
 
 builder.Services.AddRouting(options => options.LowercaseUrls = true);
 builder.Services.AddJwt(configuration);
@@ -56,14 +63,23 @@ builder.Services.AddQuartzHostedService(options => options.WaitForJobsToComplete
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
+{
+    if (configuration.GetValue<bool>("Database:MigrateOnStartup"))
+        await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
+
     await scope.ServiceProvider.GetRequiredService<DbSeeder>().SeedAsync();
+}
 
 app.UseMiddleware<ExceptionMiddleware>();
-app.UseSwagger();
-app.UseSwaggerUI();
+if (app.Environment.IsDevelopment() || configuration.GetValue<bool>("Swagger:Enabled"))
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
 app.UseCors("Frontend");
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+app.MapHealthChecks("/health");
 
 app.Run();

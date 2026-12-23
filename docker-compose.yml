@@ -1,0 +1,49 @@
+name: cinemahub
+
+services:
+  api:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8080}:${PORT:-8080}"
+    environment:
+      PORT: ${PORT:-8080}
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__Default: "Host=database;Port=5432;Database=${POSTGRES_DB:-cinemahub};Username=${POSTGRES_USER:-cinemahub};Password=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is not set in .env}"
+      ConnectionStrings__Redis: redis:6379
+      Jwt__Key: ${Jwt__Key:?Jwt__Key is not set in .env}
+      Seed__AdminPassword: ${Seed__AdminPassword:-}
+      Database__MigrateOnStartup: ${Database__MigrateOnStartup:-false}
+      Swagger__Enabled: ${Swagger__Enabled:-false}
+      Smtp__Host: ${Smtp__Host:-}
+      Smtp__Port: ${Smtp__Port:-587}
+      Smtp__UserName: ${Smtp__UserName:-}
+      Smtp__Password: ${Smtp__Password:-}
+      Smtp__From: ${Smtp__From:-}
+    depends_on:
+      database:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  database:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-cinemahub}
+      POSTGRES_USER: ${POSTGRES_USER:-cinemahub}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is not set in .env}
+    volumes:
+      - database-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+
+volumes:
+  database-data:

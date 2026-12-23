@@ -1,4 +1,7 @@
 using Application.Contracts;
+using Application.Interfaces;
+using Application.Services;
+using Infrastructure.Repositories;
 using Infrastructure.Stubs;
 using Quartz;
 
@@ -8,6 +11,9 @@ public static class ShowtimeModule
 {
     public static IServiceCollection AddShowtimeModule(this IServiceCollection services)
     {
+        services.AddScoped<IShowtimeRepository, ShowtimeRepository>();
+        services.AddScoped<IShowtimeService, ShowtimeService>();
+
         services.AddScoped<IPriceService, StubPriceService>();
         services.AddScoped<IPromoCodeService, StubPromoCodeService>();
         services.AddScoped<ILoyaltyService, StubLoyaltyService>();

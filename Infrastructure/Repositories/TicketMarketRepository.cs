@@ -14,7 +14,8 @@ public class TicketMarketRepository(AppDbContext context) : ITicketMarketReposit
     public Task<List<GetListingDto>> GetOpenAsync(ListingFilter filter, DateTime startsAfter)
     {
         var query = _context.TicketListings
-            .Where(x => x.Status == ListingStatus.Open && x.Ticket.Showtime.StartsAt > startsAfter);
+            .Where(x => x.Status == ListingStatus.Open && x.Ticket.Showtime.StartsAt > startsAfter &&
+                x.Price <= x.Ticket.Payment.Amount - x.Ticket.Payment.RefundedAmount);
         if (filter.ShowtimeId is not null) query = query.Where(x => x.Ticket.ShowtimeId == filter.ShowtimeId);
         if (filter.MovieId is not null) query = query.Where(x => x.Ticket.Showtime.MovieId == filter.MovieId);
         return ToDto(query.OrderBy(x => x.Ticket.Showtime.StartsAt).ThenBy(x => x.Price)).ToListAsync();

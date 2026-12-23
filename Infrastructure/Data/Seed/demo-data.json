@@ -1,0 +1,255 @@
+{
+  "cities": [
+    "Душанбе",
+    "Хуҷанд",
+    "Бохтар"
+  ],
+  "cinemas": [
+    {
+      "city": "Душанбе",
+      "name": "CinemaHub Рӯдакӣ",
+      "address": "хиёбони Рӯдакӣ, 10",
+      "phone": "+992900000001",
+      "opensAt": "09:00:00",
+      "closesAt": "23:00:00"
+    },
+    {
+      "city": "Душанбе",
+      "name": "CinemaHub Сомонӣ",
+      "address": "кӯчаи Сомонӣ, 25",
+      "phone": "+992900000002",
+      "opensAt": "09:00:00",
+      "closesAt": "23:00:00"
+    },
+    {
+      "city": "Хуҷанд",
+      "name": "CinemaHub Хуҷанд",
+      "address": "кӯчаи Ленин, 5",
+      "phone": "+992900000003",
+      "opensAt": "09:00:00",
+      "closesAt": "23:00:00"
+    },
+    {
+      "city": "Бохтар",
+      "name": "CinemaHub Бохтар",
+      "address": "кӯчаи Вахш, 12",
+      "phone": "+992900000004",
+      "opensAt": "09:00:00",
+      "closesAt": "23:00:00"
+    }
+  ],
+  "genres": [
+    "Фантастика",
+    "Драма",
+    "Экшн",
+    "Комедия",
+    "Мультфилм",
+    "Триллер",
+    "Саргузашт",
+    "Ошиқона",
+    "Даҳшат",
+    "Оилавӣ"
+  ],
+  "movies": [
+    {
+      "title": "Interstellar",
+      "director": "Christopher Nolan",
+      "language": "Русӣ",
+      "durationMinutes": 169,
+      "ageLimit": 12,
+      "releaseDate": "2014-11-07",
+      "status": "NowShowing",
+      "genres": [
+        "Фантастика",
+        "Драма"
+      ]
+    },
+    {
+      "title": "Inception",
+      "director": "Christopher Nolan",
+      "language": "Русӣ",
+      "durationMinutes": 148,
+      "ageLimit": 12,
+      "releaseDate": "2010-07-16",
+      "status": "NowShowing",
+      "genres": [
+        "Фантастика",
+        "Экшн",
+        "Триллер"
+      ]
+    },
+    {
+      "title": "The Dark Knight",
+      "director": "Christopher Nolan",
+      "language": "Русӣ",
+      "durationMinutes": 152,
+      "ageLimit": 16,
+      "releaseDate": "2008-07-18",
+      "status": "NowShowing",
+      "genres": [
+        "Экшн",
+        "Триллер"
+      ]
+    },
+    {
+      "title": "Titanic",
+      "director": "James Cameron",
+      "language": "Русӣ",
+      "durationMinutes": 195,
+      "ageLimit": 12,
+      "releaseDate": "1997-12-19",
+      "status": "NowShowing",
+      "genres": [
+        "Драма",
+        "Ошиқона"
+      ]
+    },
+    {
+      "title": "Avatar",
+      "director": "James Cameron",
+      "language": "Русӣ",
+      "durationMinutes": 162,
+      "ageLimit": 12,
+      "releaseDate": "2009-12-18",
+      "status": "NowShowing",
+      "genres": [
+        "Фантастика",
+        "Саргузашт"
+      ]
+    },
+    {
+      "title": "The Lion King",
+      "director": "Roger Allers, Rob Minkoff",
+      "language": "Русӣ",
+      "durationMinutes": 88,
+      "ageLimit": 0,
+      "releaseDate": "1994-06-24",
+      "status": "NowShowing",
+      "genres": [
+        "Мультфилм",
+        "Оилавӣ"
+      ]
+    },
+    {
+      "title": "Coco",
+      "director": "Lee Unkrich",
+      "language": "Русӣ",
+      "durationMinutes": 105,
+      "ageLimit": 0,
+      "releaseDate": "2017-11-22",
+      "status": "NowShowing",
+      "genres": [
+        "Мультфилм",
+        "Оилавӣ",
+        "Саргузашт"
+      ]
+    },
+    {
+      "title": "Home Alone",
+      "director": "Chris Columbus",
+      "language": "Русӣ",
+      "durationMinutes": 103,
+      "ageLimit": 6,
+      "releaseDate": "1990-11-16",
+      "status": "NowShowing",
+      "genres": [
+        "Комедия",
+        "Оилавӣ"
+      ]
+    },
+    {
+      "title": "Gladiator",
+      "director": "Ridley Scott",
+      "language": "Русӣ",
+      "durationMinutes": 155,
+      "ageLimit": 16,
+      "releaseDate": "2000-05-05",
+      "status": "NowShowing",
+      "genres": [
+        "Экшн",
+        "Драма"
+      ]
+    },
+    {
+      "title": "Forrest Gump",
+      "director": "Robert Zemeckis",
+      "language": "Русӣ",
+      "durationMinutes": 142,
+      "ageLimit": 12,
+      "releaseDate": "1994-07-06",
+      "status": "NowShowing",
+      "genres": [
+        "Драма",
+        "Ошиқона",
+        "Комедия"
+      ]
+    },
+    {
+      "title": "The Matrix",
+      "director": "The Wachowskis",
+      "language": "Русӣ",
+      "durationMinutes": 136,
+      "ageLimit": 16,
+      "releaseDate": "1999-03-31",
+      "status": "NowShowing",
+      "genres": [
+        "Фантастика",
+        "Экшн"
+      ]
+    },
+    {
+      "title": "Jurassic Park",
+      "director": "Steven Spielberg",
+      "language": "Русӣ",
+      "durationMinutes": 127,
+      "ageLimit": 12,
+      "releaseDate": "1993-06-11",
+      "status": "NowShowing",
+      "genres": [
+        "Фантастика",
+        "Саргузашт"
+      ]
+    },
+    {
+      "title": "Toy Story",
+      "director": "John Lasseter",
+      "language": "Русӣ",
+      "durationMinutes": 81,
+      "ageLimit": 0,
+      "releaseDate": "1995-11-22",
+      "status": "NowShowing",
+      "genres": [
+        "Мультфилм",
+        "Комедия",
+        "Оилавӣ"
+      ]
+    },
+    {
+      "title": "The Shining",
+      "director": "Stanley Kubrick",
+      "language": "Русӣ",
+      "durationMinutes": 146,
+      "ageLimit": 18,
+      "releaseDate": "1980-05-23",
+      "status": "NowShowing",
+      "genres": [
+        "Даҳшат",
+        "Триллер"
+      ]
+    },
+    {
+      "title": "La La Land",
+      "director": "Damien Chazelle",
+      "language": "Русӣ",
+      "durationMinutes": 128,
+      "ageLimit": 12,
+      "releaseDate": "2016-12-09",
+      "status": "NowShowing",
+      "genres": [
+        "Ошиқона",
+        "Драма",
+        "Комедия"
+      ]
+    }
+  ]
+}

@@ -2,7 +2,6 @@ using Application.Contracts;
 using Application.Interfaces;
 using Application.Services;
 using Infrastructure.Repositories;
-using Infrastructure.Stubs;
 using Quartz;
 
 namespace WebAPI.Extensions;
@@ -16,7 +15,8 @@ public static class PaymentModule
         services.AddScoped<IPaymentFlow, PaymentFlow>();
 
         services.AddScoped<ITicketRepository, TicketRepository>();
-        services.AddScoped<ITicketFlow, StubTicketFlow>();
+        services.AddScoped<ITicketService, TicketService>();
+        services.AddScoped<ITicketFlow, TicketFlow>();
 
         return services;
     }

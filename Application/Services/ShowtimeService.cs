@@ -87,7 +87,6 @@ public class ShowtimeService(
             : (showtime, null);
     }
 
-    // Ҳамаи санҷишҳои умумии сохтан ва таҳрир. null → ҳамааш дуруст аст
     private async Task<GenericResponse<GetShowtimeDto>?> FillAsync(Showtime showtime, SaveShowtimeDto dto)
     {
         var hall = await _repository.LockHallAsync(dto.HallId);
@@ -101,6 +100,7 @@ public class ShowtimeService(
 
         var startsAt = dto.StartsAt.ToUniversalTime();
         if (startsAt <= DateTime.UtcNow) return Fail("Вақти сеанс бояд дар оянда бошад");
+        if (startsAt > DateTime.UtcNow.AddYears(1)) return Fail("Сеансро то 1 сол пеш гузоштан мумкин");
 
         var endsAt = ShowtimeRules.GetEndsAt(startsAt, movie.DurationMinutes);
         if (!ShowtimeRules.FitsWorkingHours(

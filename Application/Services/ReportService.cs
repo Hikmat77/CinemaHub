@@ -65,6 +65,7 @@ public class ReportService(IReportRepository repository, ICurrentUser currentUse
 
         return GenericResponse<T>.Ok(await action(ToQuery(filter.From.Value, filter.To.Value, filter.CinemaId)));
     }
+
     private bool TrySetCinema(ReportFilter filter)
     {
         if (_currentUser.IsInRole(Roles.SuperAdmin)) return true;

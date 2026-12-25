@@ -9,11 +9,13 @@ using Microsoft.EntityFrameworkCore;
 using Quartz;
 using WebAPI.Extensions;
 using WebAPI.Filters;
+using WebAPI.Local;
 using WebAPI.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 var configuration = builder.Configuration;
 
+var localPostgres = await builder.StartLocalDatabaseAsync();
 var port = configuration["PORT"];
 if (port is not null || !builder.Environment.IsDevelopment())
     builder.WebHost.UseUrls($"http://*:{port ?? "8080"}");
@@ -78,10 +80,21 @@ if (app.Environment.IsDevelopment() || configuration.GetValue<bool>("Swagger:Ena
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+
+var hasSite = File.Exists(Path.Combine(app.Environment.WebRootPath ?? "", "index.html"));
+if (hasSite)
+{
+    app.UseDefaultFiles();
+    app.UseStaticFiles();
+}
+
+app.UseRouting();
 app.UseCors("Frontend");
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 app.MapHealthChecks("/health");
+if (hasSite) app.MapFallbackToFile("{*path:regex(^(?!api/|swagger/).*$)}", "index.html");
+if (localPostgres is not null) app.UseLocalDatabase(localPostgres);
 
 app.Run();

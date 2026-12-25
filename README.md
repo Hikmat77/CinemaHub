@@ -4,19 +4,19 @@
 
 **133 endpoint · 7 нақш · 39 entity · Clean Architecture**
 
-## ▶️ Бо як фармон
+## ▶️ Чӣ тавр ба кор андохтан
 
-Лозим: танҳо [Docker Desktop](https://www.docker.com/products/docker-desktop) (Windows). Онро кушоед, баъд:
+Лозим: Windows 10/11 (64-bit) ва [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). Дигар ҳеҷ чиз.
 
 ```
 git clone https://github.com/Hikmat77/CinemaHub.git
 cd CinemaHub
-powershell -ExecutionPolicy Bypass -File start.ps1
+dotnet run
 ```
 
-Скрипт худаш `.env`-ро бо калидҳои тасодуфӣ месозад, порти холиро меёбад, база, backend ва сайтро ба кор меандозад ва сайтро дар браузер мекушояд. Бори аввал чанд дақиқа мегирад. Суроғаҳо ва пароли корбарони намоишӣ дар охир дар терминал мебароянд.
+Сайт худаш дар браузер кушода мешавад. Даромадан: `customer1@demo.cinemahub.tj`, парол `Cinema2026`. Қатъ кардан: **Ctrl + C**.
 
-Қатъ кардан: `docker compose stop`. Аз нав: ҳамон `start.ps1`.
+PostgreSQL, Node.js, Docker ва танзимот лозим нестанд: агар база танзим нашуда бошад, барнома PostgreSQL 18-и худро (`WebAPI/Local`) ба кор меандозад, ҷадвалҳо ва маълумоти намоиширо худаш месозад. Маълумот дар `C:\ProgramData\CinemaHub` нигоҳ дошта мешавад.
 
 ## ⭐ Чӣ моро фарқ мекунонад
 
@@ -55,26 +55,23 @@ frontend        Сайт: мизоҷ, кассир, назоратчӣ, барм
 - **Пул аз маблағи додашуда зиёд барнамегардад**
 - **Корманд танҳо филиали худро идора мекунад**
 
-## 🚀 Бе Docker
+## 🚀 Бо PostgreSQL-и худ
 
-Лозим: .NET 10 SDK, PostgreSQL, Node.js 22+.
+Лозим: .NET 10 SDK, PostgreSQL.
 
 ```
-git clone https://github.com/Hikmat77/CinemaHub.git
-cd CinemaHub/WebAPI
+cd WebAPI
 dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5432;Database=cinemahub;Username=postgres;Password=<парол>"
 dotnet user-secrets set "Jwt:Key" "<матни тасодуфии 32+ аломат>"
-dotnet user-secrets set "Seed:AdminPassword" "<парол>"
-dotnet user-secrets set "Seed:DemoData" "true"
-dotnet user-secrets set "Seed:DemoPassword" "<парол>"
 cd ..
-dotnet ef database update -p Infrastructure -s WebAPI
-dotnet run --project WebAPI --launch-profile http
+dotnet run
 ```
 
-Swagger: http://localhost:5057/swagger
+Ҷадвалҳо ҳангоми оғоз худашон сохта мешаванд. Сайт: http://localhost:5057 · Swagger: http://localhost:5057/swagger
 
-Сайт, дар терминали дуюм:
+## 🎨 Тағйир додани сайт
+
+Лозим: Node.js 22+. Backend кор карда истад, баъд дар терминали дуюм:
 
 ```
 cd frontend
@@ -84,23 +81,23 @@ npm run dev
 
 Сайт: http://localhost:3000. Агар порт банд бошад: `npm run dev -- --port 5173`
 
-Парол ақаллан 8 аломат, ҳарфи калону хурд ва рақам дорад.
+Баъди тағйир `npm run build` кунед ва дохили `frontend/dist`-ро ба `WebAPI/wwwroot` нусха кунед.
 
-## 🐳 Docker бе скрипт (Mac, Linux)
+## 🐳 Бо Docker
 
-`.env.example`-ро ба `.env` нусха кунед, қиматҳоро пур кунед, баъд:
+Дар Windows, вақте Docker Desktop кушода аст:
 
 ```
-docker compose up --build
+powershell -ExecutionPolicy Bypass -File start.ps1
 ```
 
-Сайт: http://localhost:3000 · Swagger: http://localhost:8080/swagger
+Дар Mac ва Linux `.env.example`-ро ба `.env` нусха кунед, қиматҳоро пур кунед, баъд `docker compose up --build`.
 
-Портҳо дар `.env`: `SITE_PORT` ва `PORT`.
+Сайт: http://localhost:3000 · Swagger: http://localhost:8080/swagger. Портҳо дар `.env`: `SITE_PORT` ва `PORT`. Бори аввал образҳои Docker аз интернет гирифта мешаванд, бо интернети суст ин дароз мекашад.
 
 ## 👤 Корбарони намоишӣ
 
-Вақте `Seed:DemoData = true`, 3 шаҳр, 4 кинотеатр, 15 филм, залҳо, сеансҳои 3 рӯз ва инҳо сохта мешаванд:
+Ҳангоми оғоз 3 шаҳр, 4 кинотеатр, 15 филм, залҳо, сеансҳои 3 рӯз ва инҳо сохта мешаванд:
 
 | Email | Нақш |
 |---|---|

@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace WebAPI.Controllers;
 
-[Route("api/[controller]"), Authorize(Roles = Roles.Admins)]
+[Route("api/[controller]"), Authorize(Roles = Roles.Managers)]
 public class EmployeesController(IEmployeeService service) : BaseController
 {
     private readonly IEmployeeService _service = service;
@@ -18,13 +18,13 @@ public class EmployeesController(IEmployeeService service) : BaseController
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetById(int id) => Result(await _service.GetByIdAsync(id));
 
-    [HttpPost]
+    [HttpPost, Authorize(Roles = Roles.Admins)]
     public async Task<IActionResult> Create(CreateEmployeeDto dto) => Result(await _service.CreateAsync(dto));
 
-    [HttpPut("{id:int}")]
+    [HttpPut("{id:int}"), Authorize(Roles = Roles.Admins)]
     public async Task<IActionResult> Update(int id, UpdateEmployeeDto dto) =>
         Result(await _service.UpdateAsync(id, dto));
 
-    [HttpDelete("{id:int}")]
+    [HttpDelete("{id:int}"), Authorize(Roles = Roles.Admins)]
     public async Task<IActionResult> Delete(int id) => Result(await _service.DeleteAsync(id));
 }

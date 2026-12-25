@@ -31,7 +31,7 @@ function Test-FreePort($port) {
 }
 
 if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
-    Stop-WithMessage "Docker is not installed: https://www.docker.com/products/docker-desktop"
+    Stop-WithMessage "Docker is not installed. Without Docker: dotnet run"
 }
 
 docker ps -q | Out-Null
@@ -45,13 +45,19 @@ if (-not (Test-Path .env)) {
     }
 
     Copy-Item .env.example .env
-    Set-Setting "POSTGRES_PASSWORD" (New-Secret)
-    Set-Setting "Jwt__Key" (New-Secret)
-    Set-Setting "Seed__DemoData" "true"
-    $password = "Cinema" + (Get-Random -Minimum 100000 -Maximum 999999)
-    Set-Setting "Seed__AdminPassword" $password
-    Set-Setting "Seed__DemoPassword" $password
 }
+
+$password = "Cinema" + (Get-Random -Minimum 100000 -Maximum 999999)
+$generated = [ordered]@{
+    POSTGRES_PASSWORD = New-Secret
+    Jwt__Key = New-Secret
+    Seed__AdminPassword = $password
+    Seed__DemoPassword = $password
+}
+foreach ($name in $generated.Keys) {
+    if (-not (Get-Setting $name)) { Set-Setting $name $generated[$name] }
+}
+if ((Get-Setting "Seed__DemoData") -ne "true") { Set-Setting "Seed__DemoData" "true" }
 
 $taken = @()
 foreach ($name in $names) {

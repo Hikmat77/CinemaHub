@@ -1,0 +1,10 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RunCommand>dotnet</RunCommand>
+    <RunArguments>run --project WebAPI</RunArguments>
+  </PropertyGroup>
+  <Target Name="Restore" />
+  <Target Name="Build" />
+  <Target Name="ComputeRunArguments" />
+</Project>

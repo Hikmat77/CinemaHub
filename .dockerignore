@@ -6,6 +6,8 @@
 .claude/
 docs/
 frontend/
+WebAPI/Local/*.zip
+WebAPI/wwwroot/
 CLAUDE.md
 **/.env
 **/.env.*

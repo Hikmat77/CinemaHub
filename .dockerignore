@@ -5,6 +5,7 @@
 .git/
 .claude/
 docs/
+frontend/
 CLAUDE.md
 **/.env
 **/.env.*

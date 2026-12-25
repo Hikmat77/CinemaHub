@@ -1,8 +1,22 @@
 # 🎬 CinemaHub
 
-Системаи шабакаи кинотеатрҳо: сеанс, брон, пардохт, билет, бар ва ҳисобот барои чанд филиал. Backend, REST API.
+Системаи шабакаи кинотеатрҳо: сеанс, брон, пардохт, билет, бар ва ҳисобот барои чанд филиал. Backend (REST API) ва сайт.
 
 **133 endpoint · 7 нақш · 39 entity · Clean Architecture**
+
+## ▶️ Бо як фармон
+
+Лозим: танҳо [Docker Desktop](https://www.docker.com/products/docker-desktop) (Windows). Онро кушоед, баъд:
+
+```
+git clone https://github.com/Hikmat77/CinemaHub.git
+cd CinemaHub
+powershell -ExecutionPolicy Bypass -File start.ps1
+```
+
+Скрипт худаш `.env`-ро бо калидҳои тасодуфӣ месозад, порти холиро меёбад, база, backend ва сайтро ба кор меандозад ва сайтро дар браузер мекушояд. Бори аввал чанд дақиқа мегирад. Суроғаҳо ва пароли корбарони намоишӣ дар охир дар терминал мебароянд.
+
+Қатъ кардан: `docker compose stop`. Аз нав: ҳамон `start.ps1`.
 
 ## ⭐ Чӣ моро фарқ мекунонад
 
@@ -14,10 +28,13 @@
 | **Ҷойҳои беҳтарин** | Система ҷойҳои паҳлуи ҳам ва наздики марказро худаш меёбад |
 | **Тахфифи худкор** | Сеанси нимхолӣ 2 соат пеш аз оғоз 20% арзон мешавад |
 | **Тавсияи шахсӣ** | Филмҳо аз рӯи жанрҳое, ки мизоҷ дидааст |
+| **Толори зинда** | Дар сайт ҷойҳои гирифташуда дар ҳамон лаҳза сурх мешаванд, дар нақша ва дар толори 3D |
 
 ## 🛠 Технологияҳо
 
-.NET 10 · ASP.NET Core Web API · PostgreSQL 18 · EF Core · Dapper · ASP.NET Identity + JWT · FluentValidation · Quartz · Redis · MailKit · Docker · Swagger
+**Backend:** .NET 10 · ASP.NET Core Web API · PostgreSQL 18 · EF Core · Dapper · ASP.NET Identity + JWT · FluentValidation · Quartz · Redis · MailKit · Docker · Swagger
+
+**Сайт:** React 19 · TypeScript · Vite · Tailwind CSS · Three.js · GSAP
 
 ## 🏗 Сохтор
 
@@ -26,6 +43,7 @@ Domain          Entity, enum, нақшҳо
 Application     Service, DTO, validator, contract
 Infrastructure  EF Core, Repository, job, email, кэш
 WebAPI          Controller, middleware, танзимот
+frontend        Сайт: мизоҷ, кассир, назоратчӣ, бармен, админ
 ```
 
 Модулҳо бо ҳам тавассути contract гап мезананд (`IPaymentFlow`, `IBookingFlow`, `ITicketFlow`), на мустақим.
@@ -37,9 +55,9 @@ WebAPI          Controller, middleware, танзимот
 - **Пул аз маблағи додашуда зиёд барнамегардад**
 - **Корманд танҳо филиали худро идора мекунад**
 
-## 🚀 Дар компютер
+## 🚀 Бе Docker
 
-Лозим: .NET 10 SDK, PostgreSQL.
+Лозим: .NET 10 SDK, PostgreSQL, Node.js 22+.
 
 ```
 git clone https://github.com/Hikmat77/CinemaHub.git
@@ -56,9 +74,19 @@ dotnet run --project WebAPI --launch-profile http
 
 Swagger: http://localhost:5057/swagger
 
+Сайт, дар терминали дуюм:
+
+```
+cd frontend
+npm install
+npm run dev
+```
+
+Сайт: http://localhost:3000. Агар порт банд бошад: `npm run dev -- --port 5173`
+
 Парол ақаллан 8 аломат, ҳарфи калону хурд ва рақам дорад.
 
-## 🐳 Бо Docker
+## 🐳 Docker бе скрипт (Mac, Linux)
 
 `.env.example`-ро ба `.env` нусха кунед, қиматҳоро пур кунед, баъд:
 
@@ -66,7 +94,9 @@ Swagger: http://localhost:5057/swagger
 docker compose up --build
 ```
 
-Swagger: http://localhost:8080/swagger
+Сайт: http://localhost:3000 · Swagger: http://localhost:8080/swagger
+
+Портҳо дар `.env`: `SITE_PORT` ва `PORT`.
 
 ## 👤 Корбарони намоишӣ
 

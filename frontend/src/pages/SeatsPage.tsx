@@ -2,6 +2,7 @@ import { X } from "lucide-react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { get, type Showtime } from "../api";
 import BackHeader from "../components/BackHeader";
+import LiveNews from "../components/LiveNews";
 import Problem from "../components/Problem";
 import SeatMap from "../components/SeatMap";
 import Waitlist from "../components/Waitlist";
@@ -11,7 +12,7 @@ import { chosen as active, other, quiet, white } from "../styles";
 import { dateOfMoment, dayOf, timeOf } from "../time";
 
 function Choice({ showtime }: { showtime: Showtime }) {
-  const { plan, error, retry, seats, total, warning, best, choose, toggle, findBest, next } =
+  const { plan, error, retry, seats, total, news, warning, best, choose, toggle, findBest, next } =
     useSeats(showtime.id);
 
   if (!plan)
@@ -28,7 +29,8 @@ function Choice({ showtime }: { showtime: Showtime }) {
   if (isFull(plan))
     return (
       <div className="flex flex-1 flex-col gap-xl lg:grid lg:flex-none lg:grid-cols-[minmax(0,1fr)_384px] lg:items-start lg:gap-2xl">
-        <SeatMap plan={plan} chosen={seats} toggle={toggle} />
+        <LiveNews news={news} />
+        <SeatMap plan={plan} chosen={seats} news={news} toggle={toggle} />
         <section className="sticky bottom-0 z-10 -mx-lg mt-auto flex flex-col gap-lg border-t border-border bg-panel p-lg lg:static lg:m-0 lg:gap-xl lg:rounded-lg lg:border lg:p-2xl">
           <div className="flex flex-col gap-xs lg:gap-sm">
             <h2 className="text-title-lg lg:text-headline-md">Ҷойи холӣ нест</h2>
@@ -51,8 +53,9 @@ function Choice({ showtime }: { showtime: Showtime }) {
 
   return (
     <>
+      <LiveNews news={news} />
       <div className="grid items-start gap-xl lg:grid-cols-[minmax(0,1fr)_384px] lg:gap-2xl">
-        <SeatMap plan={plan} chosen={seats} toggle={toggle} />
+        <SeatMap plan={plan} chosen={seats} news={news} toggle={toggle} />
         <div className="flex min-w-0 flex-col gap-xl">
           <section className="flex flex-col gap-md rounded-lg border border-border bg-panel p-lg lg:p-xl">
             <h2 className="text-title-md">Ҷойҳои беҳтарин</h2>

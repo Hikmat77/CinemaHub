@@ -1,8 +1,7 @@
 import { Minus, Plus } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import { Link } from "react-router";
 import { send, type MyPledge, type Screening } from "../api";
-import { dark, white } from "../styles";
+import { white } from "../styles";
 import { dayOf, timeOf } from "../time";
 import Dialog from "./Dialog";
 import TestCards from "./TestCards";
@@ -11,7 +10,7 @@ const maxSeats = 8;
 const round =
   "inline-flex size-12 items-center justify-center rounded-sm border border-border-strong bg-surface-elevated enabled:hover:border-text-secondary disabled:opacity-50";
 
-type Props = { screening: Screening; done: () => void; close: () => void };
+type Props = { screening: Screening; done: (pledge: MyPledge) => void; close: () => void };
 
 export default function Pledge({ screening, done, close }: Props) {
   const { id, movieTitle, cinemaName, startsAt, deadline, pricePerSeat } = screening;
@@ -26,38 +25,29 @@ export default function Pledge({ screening, done, close }: Props) {
     setBusy(true);
     setError("");
     try {
-      setPledge(
-        await send<MyPledge>("POST", `screenings/${id}/pledges`, { seatsCount: seats, testCard }),
-      );
-      done();
+      const made = await send<MyPledge>("POST", `screenings/${id}/pledges`, {
+        seatsCount: seats,
+        testCard,
+      });
+      setPledge(made);
+      done(made);
     } catch (reason) {
       setError((reason as Error).message);
     }
     setBusy(false);
   }
 
-  if (pledge) {
-    const opened = pledge.screeningStatus === "Confirmed";
+  if (pledge)
     return (
-      <Dialog title={opened ? "Сеанс кушода шуд!" : "Пул қабул шуд"} close={close}>
+      <Dialog title="Пул қабул шуд" close={close}>
         <p role="status" className="text-body-lg">
-          {opened
-            ? `Ҷойҳо пур шуданд. Билетҳои шумо омодаанд: ${pledge.seatsCount}.`
-            : `Шумо ${pledge.seatsCount} ҷой гирифтед. Вақте сеанс кушода мешавад, билетҳо худкор меоянд.`}
+          Шумо {pledge.seatsCount} ҷой гирифтед. Вақте сеанс кушода мешавад, билетҳо худкор меоянд.
         </p>
-        <div className="flex flex-wrap gap-md">
-          {opened && (
-            <Link to="/tickets" className={white}>
-              Билетҳои ман
-            </Link>
-          )}
-          <form method="dialog">
-            <button className={opened ? dark : white}>Фаҳмо</button>
-          </form>
-        </div>
+        <form method="dialog">
+          <button className={white}>Фаҳмо</button>
+        </form>
       </Dialog>
     );
-  }
 
   return (
     <Dialog title="Ҷой гирифтан" close={close}>

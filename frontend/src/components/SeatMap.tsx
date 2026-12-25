@@ -1,7 +1,7 @@
 import { Check, Clock, Wrench, X } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Seat, SeatPlan } from "../api";
-import { isFull } from "../seats";
+import { isFull, type News } from "../seats";
 
 export const states = {
   Free: "озод",
@@ -46,9 +46,9 @@ export function Screen() {
   );
 }
 
-type Props = { plan: SeatPlan; chosen: Seat[]; toggle: (seat: Seat) => void };
+type Props = { plan: SeatPlan; chosen: Seat[]; news?: News; toggle: (seat: Seat) => void };
 
-export default function SeatMap({ plan, chosen, toggle }: Props) {
+export default function SeatMap({ plan, chosen, news, toggle }: Props) {
   const rows = Array.from({ length: plan.rowsCount }, (_, index) =>
     plan.seats.filter(({ row }) => row === index + 1),
   );
@@ -100,7 +100,7 @@ export default function SeatMap({ plan, chosen, toggle }: Props) {
                   aria-label={`Ҷой ${seat.number}${seat.type === "Vip" ? ", VIP" : ""}, ${seat.price.toLocaleString("ru")} сомонӣ, ${picked ? "интихобшуда" : states[seat.state]}`}
                   onClick={() => toggle(seat)}
                   style={{ gridColumn: seat.number + 1 }}
-                  className={`inline-flex h-8 items-center justify-center rounded-xs text-label-sm tabular-nums focus-visible:outline-offset-1 lg:aspect-square lg:h-auto ${look}`}
+                  className={`inline-flex h-8 items-center justify-center rounded-xs text-label-sm tabular-nums focus-visible:outline-offset-1 lg:aspect-square lg:h-auto ${look} ${news?.ids.includes(seat.seatId) ? "seat-news" : ""}`}
                 >
                   {Icon ? <Icon size={16} aria-hidden /> : seat.number}
                 </button>

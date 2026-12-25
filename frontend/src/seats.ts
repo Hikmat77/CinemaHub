@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { get, type Seat, type SeatPlan, type Showtime } from "./api";
 import { useLoad } from "./load";
@@ -10,6 +10,7 @@ export const nameOf = ({ row, number }: Seat) => `Қатор ${row}, ҷой ${nu
 export const isFull = ({ seats }: SeatPlan) => !seats.some(({ state }) => state === "Free");
 
 type Place = Pick<Seat, "row" | "number">;
+export type News = { ids: number[]; text: string };
 
 export function summary(seats: Place[]) {
   const rows = [...new Set(seats.map(({ row }) => row))];
@@ -37,16 +38,44 @@ export function useSeats(showtimeId: number) {
   const {
     data: plan,
     error,
+    loading,
     retry,
   } = useLoad(() => get<SeatPlan>(`bookings/seat-map?showtimeId=${showtimeId}`), [showtimeId]);
   const [best, setBest] = useState(0);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
+  const [news, setNews] = useState<News>();
+  const before = useRef<Map<number, Seat["state"]>>(null);
 
   useEffect(() => {
-    const timer = setInterval(() => document.hidden || retry(), 10_000);
+    const timer = setInterval(() => document.hidden || loading || retry(), 2000);
     return () => clearInterval(timer);
   });
+
+  useEffect(() => {
+    if (!plan) return;
+    const old = before.current;
+    before.current = new Map(plan.seats.map(({ seatId, state }) => [seatId, state]));
+    if (!old) return;
+    const taken = plan.seats.filter(
+      ({ seatId, state }) => old.get(seatId) === "Free" && (state === "Held" || state === "Sold"),
+    );
+    const freed = plan.seats.filter(
+      ({ seatId, state }) => state === "Free" && old.has(seatId) && old.get(seatId) !== "Free",
+    );
+    const changed = taken.length ? taken : freed;
+    if (changed.length)
+      setNews({
+        ids: changed.map(({ seatId }) => seatId),
+        text: `${summary(changed)} ҳозир ${taken.length ? "гирифта" : "холӣ"} шуд`,
+      });
+  }, [plan]);
+
+  useEffect(() => {
+    if (!news) return;
+    const timer = setTimeout(() => setNews(undefined), 5000);
+    return () => clearTimeout(timer);
+  }, [news]);
 
   const ids = params.get("seats")?.split(",").map(Number) ?? [];
   const seats = (plan?.seats ?? [])
@@ -99,6 +128,7 @@ export function useSeats(showtimeId: number) {
     seats,
     last: seats.find(({ seatId }) => seatId === ids.at(-1)) ?? seats.at(-1),
     total: seats.reduce((sum, { price }) => sum + price, 0),
+    news,
     warning: note || (lost ? "Ҷойи интихобшуда аллакай банд аст" : ""),
     best,
     choose,

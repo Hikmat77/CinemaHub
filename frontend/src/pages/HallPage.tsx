@@ -6,6 +6,7 @@ import type { Chair } from "../components/Chairs";
 import type { HallView } from "../components/Hall";
 import { posterOf, wideOf } from "../components/Poster";
 import { states } from "../components/SeatMap";
+import LiveNews from "../components/LiveNews";
 import Waitlist from "../components/Waitlist";
 import { useLoad } from "../load";
 import { brief, closedText, isFull, nameOf, useSeats } from "../seats";
@@ -24,7 +25,7 @@ const waiting = (
 
 function Choice({ showtime, flat }: { showtime: Showtime; flat: string }) {
   const navigate = useNavigate();
-  const { plan, error, retry, seats, last, total, warning, choose, toggle, next } = useSeats(
+  const { plan, error, retry, seats, last, total, news, warning, choose, toggle, next } = useSeats(
     showtime.id,
   );
   const { state } = useLocation();
@@ -44,9 +45,13 @@ function Choice({ showtime, flat }: { showtime: Showtime; flat: string }) {
     () =>
       plan?.seats.map((seat): Chair => ({
         ...seat,
-        look: seats.includes(seat) ? "Chosen" : seat.state,
+        look: seats.includes(seat)
+          ? "Chosen"
+          : seat.state !== "Free" && news?.ids.includes(seat.seatId)
+            ? "News"
+            : seat.state,
       })),
-    [chosen, key],
+    [chosen, key, news],
   );
 
   const full = plan && isFull(plan);
@@ -79,6 +84,8 @@ function Choice({ showtime, flat }: { showtime: Showtime; flat: string }) {
           waiting
         )}
       </div>
+
+      <LiveNews news={news} />
 
       {seat ? (
         <>

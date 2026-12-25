@@ -117,7 +117,7 @@ const carpet = (perRow: number, width: number) =>
     }
   });
 
-const symbols = { Sold: "×", Held: "◷", Broken: "!", Chosen: "✓" };
+const symbols = { News: "×", Sold: "×", Held: "◷", Broken: "!", Chosen: "✓" };
 
 function Marks({ chairs, rows, perRow }: { chairs: Chair[]; rows: number; perRow: number }) {
   const map = useMemo(() => {
@@ -126,7 +126,7 @@ function Marks({ chairs, rows, perRow }: { chairs: Chair[]; rows: number; perRow
       g.textAlign = "center";
       g.textBaseline = "middle";
       for (const { row, number, type, look } of chairs) {
-        const dark = look === "Held" || look === "Sold" || look === "Broken";
+        const dark = look === "News" || look === "Held" || look === "Sold" || look === "Broken";
         g.fillStyle = dark || (look === "Free" && type === "Standard") ? "white" : "#171422";
         g.font = `bold ${cell * (look === "Free" ? 0.3 : 0.42)}px "Noto Sans Variable", sans-serif`;
         g.fillText(

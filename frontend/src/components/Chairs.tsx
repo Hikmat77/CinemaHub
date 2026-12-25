@@ -22,11 +22,17 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import type { Seat } from "../api";
 
-export type Chair = Seat & { look: Seat["state"] | "Chosen" };
+export type Chair = Seat & { look: Seat["state"] | "Chosen" | "News" };
 export const PITCH = 1.1;
 export const RISE = 0.46;
 export const DEPTH = 1.65;
-const palette = { Chosen: "#ffb03d", Held: "#38323a", Sold: "#38323a", Broken: "#2e2726" };
+const palette = {
+  Chosen: "#ffb03d",
+  News: "#ff2410",
+  Held: "#38323a",
+  Sold: "#38323a",
+  Broken: "#2e2726",
+};
 
 function pad(width: number, height: number, vip: boolean, seat = false) {
   const g = new BufferGeometry(),

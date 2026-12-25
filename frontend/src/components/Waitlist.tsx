@@ -2,7 +2,7 @@ import { CircleCheck } from "lucide-react";
 import { useState } from "react";
 import { get, send, type SeatPlan, type WaitlistEntry } from "../api";
 import { useLoad } from "../load";
-import { white } from "../styles";
+import { quiet, white } from "../styles";
 import { useUser } from "../user";
 import LoginLink from "./LoginLink";
 
@@ -20,15 +20,15 @@ export default function Waitlist({ showtimeId, plan, refresh }: Props) {
   );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const waiting = entries?.some(
+  const waiting = entries?.find(
     (entry) => entry.showtimeId === showtimeId && entry.status === "Waiting",
   );
 
-  async function join() {
+  async function change(run: () => Promise<unknown>) {
     setBusy(true);
     setError("");
     try {
-      await send("POST", "waitlist", { showtimeId });
+      await run();
       retry();
     } catch (reason) {
       setError((reason as Error).message);
@@ -48,7 +48,7 @@ export default function Waitlist({ showtimeId, plan, refresh }: Props) {
           </p>
         )}
       </div>
-      {!waiting && error && (
+      {error && (
         <p role="alert" className="text-label-lg text-brand-red">
           {error}
         </p>
@@ -60,12 +60,22 @@ export default function Waitlist({ showtimeId, plan, refresh }: Props) {
           <button
             type="button"
             disabled={busy || !user || (loading && !entries)}
-            onClick={join}
+            onClick={() => change(() => send("POST", "waitlist", { showtimeId }))}
             className={white}
           >
             {text}
           </button>
         )
+      )}
+      {waiting && (
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => change(() => send("DELETE", `waitlist/${waiting.id}`))}
+          className={`${quiet} my-0 disabled:opacity-50`}
+        >
+          Аз рӯйхати интизорӣ баромадан
+        </button>
       )}
     </div>
   );

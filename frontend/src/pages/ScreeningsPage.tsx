@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { get, getAll, type Cinema, type Movie, type MyPledge, type Screening } from "../api";
 import { useCity } from "../city";
 import LoginLink from "../components/LoginLink";
+import Opening from "../components/Opening";
 import Pledge from "../components/Pledge";
 import { posterOf, wideOf } from "../components/Poster";
 import Problem from "../components/Problem";
@@ -21,23 +22,32 @@ const isAhead = (moment: string) => Date.parse(moment) > Date.now();
 const seatsOf = (pledges: MyPledge[]) =>
   pledges.reduce((total, { seatsCount }) => total + seatsCount, 0);
 
-async function load(cityId: number | undefined, loggedIn: boolean) {
-  const [cinemas, movies, collecting, confirmed, pledges] = await Promise.all([
-    get<Cinema[]>(`cinemas?cityId=${cityId ?? ""}`),
-    getAll<Movie>("movies"),
+async function loadScreenings() {
+  const [collecting, confirmed] = await Promise.all([
     getAll<Screening>("screenings?status=Collecting"),
     getAll<Screening>("screenings?status=Confirmed"),
+  ]);
+  return [
+    ...collecting.filter(
+      ({ id, deadline }) => isAhead(deadline!) && !confirmed.some((opened) => opened.id === id),
+    ),
+    ...confirmed.filter(({ startsAt }) => isAhead(startsAt)),
+  ];
+}
+
+async function load(cityId: number | undefined, loggedIn: boolean) {
+  const [cinemas, movies, screenings, pledges] = await Promise.all([
+    get<Cinema[]>(`cinemas?cityId=${cityId ?? ""}`),
+    getAll<Movie>("movies"),
+    loadScreenings(),
     loggedIn ? get<MyPledge[]>("screenings/my-pledges") : [],
   ]);
-  const near = ({ cinemaId }: Screening) => cinemas.some(({ id }) => id === cinemaId);
   return {
+    near: cinemas.map(({ id }) => id),
     cinemas: cinemas.filter(({ isActive }) => isActive),
     movies,
     pledges,
-    screenings: [
-      ...collecting.filter(({ deadline }) => isAhead(deadline!)),
-      ...confirmed.filter(({ startsAt }) => isAhead(startsAt)),
-    ].filter(near),
+    screenings,
   };
 }
 
@@ -99,7 +109,9 @@ function Frame({ screening, movie, mine, guest, join }: FrameProps) {
               <p className="text-title-lg">Сеанс кушода шуд</p>
             ) : (
               <p>
-                <span className="text-display-lg">{collected}</span>
+                <span key={collected} className="count-pop inline-block text-display-lg">
+                  {collected}
+                </span>
                 <span className="text-title-lg text-text-secondary"> аз {needed}</span>
                 <span className="text-label-lg"> ҷой</span>
               </p>
@@ -171,6 +183,46 @@ export default function ScreeningsPage() {
   const [proposing, setProposing] = useState(false);
   const [joining, setJoining] = useState<Screening | null>(null);
   const { data, error, retry } = useLoad(() => load(city?.id, !!user), [city?.id, user?.id]);
+  const [latest, setLatest] = useState<Screening[]>();
+  const [opened, setOpened] = useState<Screening>();
+  const seen = useRef(new Map<number, Screening["status"]>());
+
+  useEffect(() => {
+    setLatest(undefined);
+    if (!data) return;
+    let current = true;
+    let busy = false;
+    const timer = setInterval(async () => {
+      if (document.hidden || busy) return;
+      busy = true;
+      const next = await loadScreenings().catch(() => undefined);
+      busy = false;
+      if (current && next) setLatest(next);
+    }, 3000);
+    return () => {
+      current = false;
+      clearInterval(timer);
+    };
+  }, [data]);
+
+  const all = latest ?? data?.screenings;
+  useEffect(() => {
+    if (!all || !data) return;
+    const ready = all.find(
+      ({ id, status, cinemaId }) =>
+        status === "Confirmed" &&
+        seen.current.get(id) === "Collecting" &&
+        data.near.includes(cinemaId),
+    );
+    for (const { id, status } of all) seen.current.set(id, status);
+    if (!ready) return;
+    setOpened(ready);
+    if (latest) retry();
+  }, [all]);
+
+  const screenings = all?.filter(({ cinemaId }) => data?.near.includes(cinemaId)) ?? [];
+  const mineOf = (id: number) =>
+    seatsOf(data?.pledges.filter(({ screeningId }) => screeningId === id) ?? []);
 
   return (
     <main className="mx-auto flex min-h-[calc(100svh-72px)] max-w-[1280px] flex-col gap-2xl px-lg py-2xl lg:px-2xl lg:py-3xl">
@@ -205,16 +257,14 @@ export default function ScreeningsPage() {
         />
       ) : (
         <>
-          {data.screenings.length ? (
+          {screenings.length ? (
             <ul className="flex flex-col gap-lg lg:gap-xl">
-              {data.screenings.map((screening) => (
+              {screenings.map((screening) => (
                 <li key={screening.id}>
                   <Frame
                     screening={screening}
                     movie={data.movies.find(({ id }) => id === screening.movieId)}
-                    mine={seatsOf(
-                      data.pledges.filter(({ screeningId }) => screeningId === screening.id),
-                    )}
+                    mine={mineOf(screening.id)}
                     guest={!user}
                     join={() => setJoining(screening)}
                   />
@@ -236,7 +286,25 @@ export default function ScreeningsPage() {
           close={() => setProposing(false)}
         />
       )}
-      {joining && <Pledge screening={joining} done={retry} close={() => setJoining(null)} />}
+      {joining && (
+        <Pledge
+          screening={joining}
+          done={({ screeningStatus }) => {
+            retry();
+            if (screeningStatus === "Confirmed") setJoining(null);
+          }}
+          close={() => setJoining(null)}
+        />
+      )}
+      {opened && !joining && (
+        <Opening
+          key={opened.id}
+          screening={opened}
+          movie={data?.movies.find(({ id }) => id === opened.movieId)}
+          mine={mineOf(opened.id)}
+          close={() => setOpened(undefined)}
+        />
+      )}
     </main>
   );
 }

@@ -1,8 +1,11 @@
+import { Trash2 } from "lucide-react";
+import { useState } from "react";
 import { useSearchParams } from "react-router";
-import { getPage, type Movie, type Review } from "../api";
+import { getPage, send, type Movie, type Review } from "../api";
 import { useLoad } from "../load";
 import { dateOfMoment } from "../time";
-import { useUser } from "../user";
+import { isAdmin, useUser } from "../user";
+import Confirm from "./Confirm";
 import OwnReview from "./OwnReview";
 import Pagination from "./Pagination";
 import Problem from "./Problem";
@@ -46,6 +49,9 @@ export default function Reviews({ movie, changed }: { movie: Movie; changed: () 
     [movie.id, page],
   );
 
+  const [removing, setRemoving] = useState<Review>();
+  const [failure, setFailure] = useState("");
+
   if (error) return <Problem text={error} retry={retry} />;
   if (!data)
     return (
@@ -64,6 +70,16 @@ export default function Reviews({ movie, changed }: { movie: Movie; changed: () 
     changed();
   }
 
+  async function remove(id: number) {
+    setFailure("");
+    try {
+      await send<boolean>("DELETE", `reviews/${id}`);
+      refresh();
+    } catch (reason) {
+      setFailure((reason as Error).message);
+    }
+  }
+
   return (
     <div className="grid items-start gap-xl lg:grid-cols-[280px_1fr] lg:gap-3xl">
       {data.totalCount ? (
@@ -75,31 +91,56 @@ export default function Reviews({ movie, changed }: { movie: Movie; changed: () 
         {user !== undefined && (
           <OwnReview key={user?.id} movie={movie} user={user} changed={refresh} />
         )}
+        {failure && (
+          <p role="alert" className="text-label-lg text-brand-red">
+            {failure}
+          </p>
+        )}
         <ul
           aria-busy={loading}
           className={`grid grid-flow-dense gap-md md:grid-cols-2 lg:gap-xl ${loading ? "opacity-50" : ""}`}
         >
           {data.items
             .filter(({ userId }) => userId !== user?.id)
-            .map(({ id, score, text, userName, createdAt }) => (
+            .map((review) => (
               <li
-                key={id}
+                key={review.id}
                 className="transition-transform duration-200 motion-safe:hover:-translate-y-1 motion-safe:hover:-rotate-1 md:has-[[aria-expanded=true]]:col-span-2"
               >
-                <Ticket score={score}>
-                  {text && <ReviewText text={text} />}
+                <Ticket score={review.score}>
+                  {review.text && <ReviewText text={review.text} />}
                   <div className="flex flex-wrap items-baseline justify-between gap-x-md gap-y-xs">
-                    <h3 className="text-label-lg wrap-anywhere">{userName}</h3>
+                    <h3 className="text-label-lg wrap-anywhere">{review.userName}</h3>
                     <span className="text-label-sm text-text-secondary tabular-nums">
-                      {dateOfMoment(createdAt)}
+                      {dateOfMoment(review.createdAt)}
                     </span>
                   </div>
+                  {user && isAdmin(user) && (
+                    <button
+                      type="button"
+                      aria-label={`Нест кардани отзыви ${review.userName}`}
+                      onClick={() => setRemoving(review)}
+                      className="-my-md inline-flex h-11 items-center gap-sm self-start text-label-lg text-text-secondary hover:text-brand-red"
+                    >
+                      <Trash2 size={16} aria-hidden />
+                      Нест кардан
+                    </button>
+                  )}
                 </Ticket>
               </li>
             ))}
         </ul>
         <Pagination total={data.totalPages} replace />
       </div>
+      {removing && (
+        <Confirm
+          text={`Отзыви «${removing.userName}»-ро нест мекунед?`}
+          note="Рейтинги филм аз нав ҳисоб мешавад."
+          yes="Нест кардан"
+          run={() => remove(removing.id)}
+          close={() => setRemoving(undefined)}
+        />
+      )}
     </div>
   );
 }
